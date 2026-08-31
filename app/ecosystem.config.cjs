@@ -1,6 +1,8 @@
 /**
  * PM2 process definition for videogiri.in.
  *
+ * Port 3007, not 3000 — the host already runs another node app there.
+ *
  *   pm2 start ecosystem.config.cjs
  *   pm2 save && pm2 startup      # survive a reboot
  *
@@ -13,7 +15,7 @@ module.exports = {
       name: 'videogiri',
       cwd: '/var/www/videogiri/app',
       script: 'node_modules/next/dist/bin/next',
-      args: 'start -p 3000 -H 127.0.0.1',
+      args: 'start -p 3007 -H 127.0.0.1',
       instances: 1,
       exec_mode: 'fork',
       autorestart: true,
@@ -23,7 +25,7 @@ module.exports = {
       max_memory_restart: '512M',
       env: {
         NODE_ENV: 'production',
-        PORT: 3000,
+        PORT: 3007,
       },
       out_file: '/var/log/videogiri/out.log',
       error_file: '/var/log/videogiri/error.log',

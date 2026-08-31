@@ -1,5 +1,11 @@
 # Deploying VideoGiri to videogiri.in
 
+> **This host is shared.** It already serves 27 sites and runs another node
+> app on port 3000, so VideoGiri uses **3007**. Free memory is around 1 GB with
+> swap already half used — do not run `npm run build` on the box while other
+> sites are taking traffic. Build elsewhere and copy `.next` across, or build
+> at a quiet hour after adding swap.
+
 Two things must be true before the site can take a real customer. Neither is
 a code change, and both are yours to do — I cannot enter server or account
 credentials on your behalf.
