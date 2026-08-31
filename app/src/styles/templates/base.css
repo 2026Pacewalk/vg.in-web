@@ -1,0 +1,288 @@
+/* ==========================================================================
+   Invitation base
+   Only what is genuinely common to every template: reveal timing, the audio
+   equalizer glyph, and structural (not decorative) form rules. Everything
+   that makes a design look like itself lives in that template's own file.
+   ========================================================================== */
+
+.tpl {
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+.tpl[data-open='false'] { height: 100vh; overflow: hidden; }
+
+.tpl [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--delay, 0ms);
+}
+.tpl [data-reveal].is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tpl [data-reveal] { opacity: 1; transform: none; }
+  .tpl *, .tpl *::before, .tpl *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Preview ribbon, shown only on template demos. */
+.tpl-ribbon {
+  position: fixed; inset: 0 0 auto; z-index: 70;
+  text-align: center;
+  padding: 0.5em 1em;
+  font-size: 0.6rem; letter-spacing: 0.24em; text-transform: uppercase;
+  background: #1b1210; color: #f3e3be;
+}
+
+/* Audio equalizer glyph, used by every template's music button. */
+.eq { display: flex; align-items: flex-end; gap: 2.5px; height: 16px; }
+.eq i {
+  width: 2.5px; height: 5px; border-radius: 2px;
+  background: currentColor;
+  animation: eq 1s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.eq i:nth-child(2) { animation-delay: 0.22s; }
+.eq i:nth-child(3) { animation-delay: 0.44s; }
+.eq i:nth-child(4) { animation-delay: 0.13s; }
+[aria-pressed='true'] .eq i { animation-play-state: running; }
+@keyframes eq { from { height: 4px; } to { height: 15px; } }
+
+/* Structural form rules. Templates supply all colour and type. */
+.tpl form p { margin: 0; }
+.tpl fieldset { border: 0; padding: 0; margin: 0; }
+.tpl legend { padding: 0; }
+/* Checkboxes and radios are excluded: templates hide the native control and
+   style the label instead, and a 100% width would blow them up. */
+.tpl input:not([type='checkbox']):not([type='radio']),
+.tpl select,
+.tpl textarea {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+}
+.tpl textarea { resize: vertical; }
+.tpl select { appearance: none; -webkit-appearance: none; cursor: pointer; }
+.tpl button { font: inherit; cursor: pointer; }
+.tpl summary::-webkit-details-marker { display: none; }
+.tpl summary { list-style: none; cursor: pointer; }
+.tpl img { display: block; max-width: 100%; }
+
+/* ---------------- Scratch-to-reveal ----------------
+   Structure only. Each template supplies the foil colours and the frame.
+   The content underneath is real DOM text, so the date is always readable
+   by assistive tech and crawlers even while the foil is on top. */
+.scratch {
+  position: relative;
+  display: inline-block;
+  border-radius: 6px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.scratch__content { position: relative; z-index: 0; padding: 0.75em 1.4em; }
+.scratch__foil {
+  position: absolute; inset: 0; z-index: 2;
+  cursor: grab; touch-action: none;
+  border-radius: inherit;
+  transition: opacity 0.6s ease;
+}
+.scratch__foil:active { cursor: grabbing; }
+.scratch[data-revealed='true'] .scratch__foil { opacity: 0; pointer-events: none; }
+
+/* Sits under the foil; only reachable once the foil is skipped or by keyboard. */
+.scratch__skip {
+  position: absolute; z-index: 3; right: 6px; bottom: 4px;
+  background: none; border: 0; padding: 2px 6px;
+  font-size: 0.54rem; letter-spacing: 0.16em; text-transform: uppercase;
+  color: inherit; opacity: 0;
+  border-radius: 3px;
+}
+.scratch__skip:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scratch__foil { display: none; }
+}
+
+/* The date sits inside the scratch card, so the surrounding meta block needs
+   to stack rather than rely on the old paragraph flow. */
+.rl-meta, .cr-hero__meta, .gc-hero__meta,
+.en-hero__meta, .ak-hero__meta, .tb-hero__meta {
+  display: grid; justify-items: center; gap: 0.5rem;
+}
+
+/* ---------------- Floating controls ----------------
+   Templates own the look; this owns the footprint. On a narrow screen three
+   stacked buttons are ~150px tall and sit right on top of the content, so
+   they collapse to a single compact row. */
+@media (max-width: 620px) {
+  .tpl .chrome {
+    grid-auto-flow: column;
+    gap: 6px;
+    right: 10px;
+    bottom: 10px;
+  }
+  .tpl .chrome > * {
+    width: 38px;
+    height: 38px;
+  }
+  .tpl .chrome > * svg { width: 16px; height: 16px; }
+}
+
+/* Nothing should end up permanently hidden behind the controls. */
+.tpl main { padding-bottom: 84px; }
+
+/* The muhurtham appears as the payoff for scratching, so it fades in rather
+   than snapping into place. */
+.tb-muhurtham--in {
+  animation: tb-muhurtham-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes tb-muhurtham-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------------- Guest extras ----------------
+   Calendar, forecast and live-stream. Styled entirely from currentColor so
+   the strip inherits each template's palette without eight stylesheets. */
+.gx {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  margin-top: 2.5rem;
+}
+.gx__card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.9rem;
+  align-items: start;
+  padding: 1.2rem 1.3rem;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.gx__icon { opacity: 0.75; }
+.gx__icon svg { width: 22px; height: 22px; }
+.gx__title {
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.gx__text {
+  font-size: 0.88rem;
+  line-height: 1.65;
+  opacity: 0.72;
+  margin-top: 0.35rem;
+}
+.gx__actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.9rem; }
+.gx__btn {
+  display: inline-block;
+  padding: 0.55em 1.1em;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+.gx__btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.gx__btn--quiet { border-color: color-mix(in srgb, currentColor 20%, transparent); opacity: 0.8; }
+
+/* ---------------- Wishes wall ----------------
+   Blessings the couple has approved. Same currentColor approach as the
+   guest-extras strip, so it sits inside any template's palette. */
+.wishes {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  margin-top: 2.5rem;
+}
+.wishes__card {
+  padding: 1.4rem 1.5rem;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  display: grid;
+  gap: 0.9rem;
+  position: relative;
+}
+.wishes__card::before {
+  content: '\201C';
+  position: absolute;
+  top: 2px;
+  right: 16px;
+  font-family: Georgia, serif;
+  font-size: 3.4rem;
+  line-height: 1;
+  opacity: 0.18;
+}
+.wishes__text {
+  font-size: 0.98rem;
+  line-height: 1.7;
+  font-style: italic;
+  opacity: 0.86;
+  margin: 0;
+}
+.wishes__who {
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+/* --- Language ------------------------------------------------------------
+   Each template's own display face covers Latin only. Pointing --font-indic
+   at the matching Noto family lets the browser take Latin glyphs from the
+   design's typeface and Indic glyphs from Noto, per glyph, in the same run.
+   -------------------------------------------------------------------------- */
+.tpl-lang[data-script='deva'] { --font-indic: var(--font-noto-deva); }
+.tpl-lang[data-script='guru'] { --font-indic: var(--font-noto-guru); }
+.tpl-lang[data-script='taml'] { --font-indic: var(--font-noto-taml); }
+
+/* Indic scripts carry taller ascenders and deeper descenders than Latin, so
+   the tight display leading these templates use starts to clip. */
+.tpl-lang:not([data-script='latin']) h1,
+.tpl-lang:not([data-script='latin']) h2,
+.tpl-lang:not([data-script='latin']) h3 { line-height: 1.35; }
+
+.lang-switch {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 60;
+  padding: 0.5rem 0.9rem;
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: currentColor;
+  background: rgb(0 0 0 / 0.42);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0.72;
+  backdrop-filter: blur(6px);
+  transition: opacity 0.2s;
+}
+.lang-switch:hover, .lang-switch:focus-visible { opacity: 1; }
+
+/* The switch is useless before the cover opens, and would sit over the gate. */
+.tpl[data-open='false'] ~ .lang-switch,
+.tpl[data-open='false'] .lang-switch { display: none; }
+
+/* A heading that carries the page's subject for search engines and screen
+   readers without being drawn. Clipped rather than hidden, because
+   display:none and visibility:hidden are both skipped by screen readers. */
+.tpl-heading {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

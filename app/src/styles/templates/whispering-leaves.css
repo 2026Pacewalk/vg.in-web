@@ -1,0 +1,301 @@
+/* ==========================================================================
+   Whispering Leaves — a garden in the morning
+   Signature: the only light-ground design. Deliberately asymmetric — the
+   names sit hard left, sections alternate their alignment, ceremonies run
+   down a drawn vine, and the gallery is scattered like pressed polaroids.
+   Golds are darkened well past the dark themes so small labels clear 4.5:1.
+   ========================================================================== */
+
+.wl {
+  --bg: #fbf8f1;
+  --bg-2: #f2eee2;
+  --paper: #ffffff;
+  --ink: #2e3a31;
+  --dim: #5c6b5f;
+  --sage: #3a4a38;
+  --sage-l: #7d9070;
+  --gold: #7d6428;
+  --gold-soft: #a98a4b;
+  --line: rgb(58 74 56 / 0.16);
+  --line-s: rgb(58 74 56 / 0.34);
+
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body-wl), var(--font-indic, sans-serif), sans-serif;
+}
+
+/* ---------------- Gate: a pressed-flower envelope ---------------- */
+.wl-gate {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: center;
+  background: var(--bg-2);
+  overflow: hidden;
+  transition: opacity 0.9s ease 0.7s, visibility 0s linear 1.6s;
+}
+.wl-gate[data-open='true'] { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* leaves drifting behind the card */
+.wl-drift {
+  position: absolute; color: var(--sage-l); opacity: 0.28;
+  animation: wl-drift 14s linear infinite;
+}
+.wl-drift svg { width: 100%; height: 100%; }
+@keyframes wl-drift {
+  0% { transform: translateY(-12vh) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.3; }
+  88% { opacity: 0.3; }
+  100% { transform: translateY(112vh) rotate(220deg); opacity: 0; }
+}
+
+.wl-envelope {
+  position: relative; z-index: 3;
+  width: min(86vw, 400px); aspect-ratio: 4 / 3;
+  background: var(--paper);
+  box-shadow: 0 24px 60px rgb(46 58 49 / 0.16);
+  display: grid; place-items: center;
+  transition: transform 0.9s ease, opacity 0.7s ease;
+}
+.wl-gate[data-open='true'] .wl-envelope { transform: translateY(-24px) scale(1.06); opacity: 0; }
+/* the flap */
+.wl-flap {
+  position: absolute; inset: 0 0 auto; height: 52%;
+  background: var(--bg-2);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform 1s cubic-bezier(0.6, 0, 0.2, 1);
+  border-bottom: 1px solid var(--line);
+}
+.wl-gate[data-open='true'] .wl-flap { transform: rotateX(-172deg); }
+
+.wl-envelope__inner {
+  position: relative; z-index: 2;
+  display: grid; justify-items: center; gap: 1rem;
+  text-align: center; padding: 1.5rem;
+}
+.wl-envelope__names {
+  font-family: var(--font-display-wl), var(--font-indic, serif), serif;
+  font-size: clamp(1.6rem, 6vw, 2.3rem); font-weight: 300; font-style: italic;
+  color: var(--sage); line-height: 1.2;
+}
+.wl-envelope__label {
+  font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold);
+}
+.wl-seal {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  width: 74px; height: 74px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--sage); color: var(--bg);
+  box-shadow: 0 6px 18px rgb(58 74 56 / 0.3);
+  transition: transform 0.5s ease;
+  animation: wl-breathe 3.6s ease-in-out infinite;
+}
+.wl-seal svg { width: 44%; height: 44%; }
+.wl-seal:hover { transform: scale(1.08) rotate(-6deg); }
+@keyframes wl-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.05; } }
+.wl-gate__hint { font-size: 0.66rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--dim); }
+
+/* ---------------- Layout: asymmetric on purpose ---------------- */
+.wl-wrap { width: min(100% - 2.5rem, 1060px); margin-inline: auto; }
+.wl-section { padding-block: clamp(4rem, 12vw, 8rem); }
+
+/* the alternating rhythm — content pinned left, then right */
+.wl-bay { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5rem; align-items: start; }
+.wl-bay__left { grid-column: 1 / span 7; }
+.wl-bay__right { grid-column: 6 / span 7; }
+.wl-bay__narrow { grid-column: 1 / span 6; }
+.wl-bay__end { grid-column: 7 / span 6; }
+@media (max-width: 860px) {
+  .wl-bay__left, .wl-bay__right, .wl-bay__narrow, .wl-bay__end { grid-column: 1 / -1; }
+}
+
+.wl-eyebrow { font-size: 0.66rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
+.wl-title {
+  font-family: var(--font-display-wl), var(--font-indic, serif), serif;
+  font-size: clamp(1.7rem, 5vw, 2.7rem); font-weight: 300; line-height: 1.16;
+  color: var(--sage); margin-top: 0.7rem;
+}
+.wl-lede { color: var(--dim); font-size: 1rem; line-height: 1.75; margin-top: 1rem; max-width: 46ch; }
+
+/* Hero */
+.wl-hero { padding-block: clamp(4rem, 14vw, 9rem) clamp(3rem, 8vw, 5rem); position: relative; }
+.wl-hero__names {
+  font-family: var(--font-display-wl), var(--font-indic, serif), serif;
+  font-size: clamp(3rem, 11vw, 6rem); font-weight: 300; line-height: 0.98;
+  color: var(--sage); letter-spacing: -0.01em;
+}
+.wl-hero__names em { display: block; font-style: italic; font-size: 0.38em; color: var(--gold-soft); margin-block: 0.18em 0.1em; }
+.wl-hero__meta { margin-top: 2rem; display: grid; gap: 0.4rem; }
+.wl-hero__date { font-family: var(--font-display-wl), var(--font-indic, serif), serif; font-style: italic; font-size: 1.4rem; color: var(--ink); }
+.wl-hero__where { color: var(--dim); font-size: 0.95rem; }
+.wl-hero__actions { display: flex; gap: 0.9rem; flex-wrap: wrap; margin-top: 2rem; }
+/* a botanical mark, offset to break the grid */
+.wl-hero__leaf {
+  position: absolute; right: -2%; top: 12%;
+  width: clamp(140px, 26vw, 300px); color: var(--sage-l); opacity: 0.22;
+  rotate: 12deg; pointer-events: none;
+}
+@media (max-width: 860px) { .wl-hero__leaf { right: -12%; top: auto; bottom: -4%; opacity: 0.14; } }
+
+.wl-btn {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  padding: 0.85em 1.8em; border-radius: 999px;
+  background: var(--sage); color: var(--bg);
+  font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase;
+  border: 1px solid var(--sage);
+  transition: background 0.35s ease, color 0.35s ease;
+}
+.wl-btn:hover { background: transparent; color: var(--sage); }
+.wl-btn--ghost { background: transparent; color: var(--sage); }
+.wl-btn--ghost:hover { background: var(--sage); color: var(--bg); }
+.wl-btn--sm { padding: 0.6em 1.2em; font-size: 0.64rem; }
+
+/* Countdown — one quiet line, no boxes */
+.wl-count { display: flex; gap: 2.2rem; flex-wrap: wrap; margin-top: 2.5rem; }
+.wl-count__unit { display: grid; gap: 0.2rem; }
+.wl-count__n { font-family: var(--font-display-wl), var(--font-indic, serif), serif; font-size: clamp(1.8rem, 5vw, 2.6rem); color: var(--sage); line-height: 1; font-variant-numeric: tabular-nums; }
+.wl-count__l { font-size: 0.6rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
+.wl-count__done { font-family: var(--font-display-wl), var(--font-indic, serif), serif; font-style: italic; font-size: 1.5rem; color: var(--sage); }
+
+/* ---------------- Ceremonies on a vine ---------------- */
+.wl-vine { position: relative; padding-left: 3.2rem; display: grid; gap: 2.6rem; }
+.wl-vine::before {
+  content: ''; position: absolute; left: 11px; top: 8px; bottom: 8px;
+  width: 1px; background: linear-gradient(180deg, transparent, var(--line-s) 12%, var(--line-s) 88%, transparent);
+}
+.wl-stop { position: relative; }
+.wl-stop__node {
+  position: absolute; left: -3.2rem; top: 0;
+  width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--bg); border: 1px solid var(--line-s); color: var(--sage-l);
+}
+.wl-stop__node svg { width: 13px; height: 13px; }
+.wl-stop__when { font-size: 0.66rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+.wl-stop__name { font-family: var(--font-display-wl), var(--font-indic, serif), serif; font-size: 1.5rem; font-weight: 300; color: var(--sage); margin-top: 0.25rem; }
+.wl-stop__desc { color: var(--dim); font-size: 0.95rem; line-height: 1.7; margin-top: 0.5rem; max-width: 44ch; }
+.wl-stop__where { display: flex; gap: 0.45em; align-items: center; font-size: 0.85rem; margin-top: 0.7rem; }
+.wl-stop__where svg { width: 14px; height: 14px; color: var(--gold-soft); flex: none; }
+.wl-stop__map { display: inline-block; margin-top: 0.8rem; font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--line-s); padding-bottom: 2px; }
+.wl-stop__map:hover { color: var(--sage); border-color: var(--sage); }
+
+/* Story */
+.wl-story__text {
+  font-family: var(--font-display-wl), var(--font-indic, serif), serif;
+  font-size: clamp(1.2rem, 3.4vw, 1.7rem); font-weight: 300; font-style: italic;
+  line-height: 1.72; color: var(--ink);
+}
+.wl-story__tag { margin-top: 1.8rem; font-size: 0.7rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
+
+/* ---------------- Polaroid scatter ---------------- */
+.wl-scatter {
+  display: grid; gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  margin-top: 3rem;
+}
+.wl-polaroid {
+  background: var(--paper);
+  padding: 12px 12px 44px;
+  box-shadow: 0 10px 28px rgb(46 58 49 / 0.12);
+  rotate: var(--tilt, 0deg);
+  transition: transform 0.5s ease, box-shadow 0.5s ease, rotate 0.5s ease;
+}
+.wl-polaroid:hover { rotate: 0deg; transform: translateY(-6px); box-shadow: 0 18px 40px rgb(46 58 49 / 0.18); }
+.wl-polaroid__img {
+  aspect-ratio: 1; position: relative; overflow: hidden;
+  background: linear-gradient(160deg, var(--bg-2), #e3e8da);
+  display: grid; place-items: center;
+}
+.wl-polaroid__img img { width: 100%; height: 100%; object-fit: cover; }
+.wl-polaroid__ph { display: grid; justify-items: center; gap: 0.4rem; color: var(--sage-l); }
+.wl-polaroid__ph svg { width: 24px; height: 24px; }
+.wl-polaroid__ph span { font-size: 0.54rem; letter-spacing: 0.2em; text-transform: uppercase; }
+.wl-polaroid__cap {
+  margin-top: 12px; text-align: center;
+  font-family: var(--font-display-wl), var(--font-indic, serif), serif; font-style: italic;
+  font-size: 0.92rem; color: var(--dim);
+}
+
+/* Notes — plain prose, not cards */
+.wl-notes { display: grid; gap: 1.8rem; margin-top: 2.5rem; }
+.wl-note__k {
+  font-size: 0.66rem; letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 0.4rem;
+}
+.wl-note__v { color: var(--dim); font-size: 0.95rem; line-height: 1.75; max-width: 52ch; }
+
+/* RSVP */
+.wl-rsvp { display: grid; gap: 1.5rem; margin-top: 2.5rem; max-width: 560px; }
+.wl-rsvp__grid { display: grid; gap: 1.5rem 1.2rem; grid-template-columns: 1fr 1fr; }
+@media (max-width: 620px) { .wl-rsvp__grid { grid-template-columns: 1fr; } }
+.wl-rsvp__field { display: grid; gap: 0.45rem; }
+.wl-rsvp__field label, .wl-rsvp legend {
+  font-size: 0.62rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold);
+}
+.wl-rsvp input, .wl-rsvp select, .wl-rsvp textarea {
+  min-height: 48px; padding: 0.75em 0;
+  background: transparent; border: 0; border-bottom: 1px solid var(--line-s);
+  border-radius: 0; color: var(--ink);
+  transition: border-color 0.3s ease;
+}
+.wl-rsvp select {
+  padding-right: 1.6em;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%237D6428' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right center;
+}
+.wl-rsvp textarea { min-height: 96px; }
+.wl-rsvp input::placeholder, .wl-rsvp textarea::placeholder { color: rgb(92 107 95 / 0.5); }
+.wl-rsvp input:focus, .wl-rsvp select:focus, .wl-rsvp textarea:focus { outline: none; border-bottom-color: var(--sage); }
+.wl-rsvp__events { display: grid; gap: 0.6rem; }
+.wl-rsvp__chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.wl-rsvp__chip { font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.wl-rsvp__chip input { position: absolute; opacity: 0; width: 0; height: 0; min-height: 0; }
+.wl-rsvp__chip span {
+  display: inline-block; min-height: 38px; padding: 0.7em 1.1em; border-radius: 999px;
+  border: 1px solid var(--line-s); color: var(--dim); cursor: pointer;
+  transition: all 0.3s ease;
+}
+.wl-rsvp__chip input:checked + span { background: var(--sage); border-color: var(--sage); color: var(--bg); }
+.wl-rsvp__submit {
+  justify-self: start; padding: 0.9em 2.2em; border-radius: 999px;
+  border: 1px solid var(--sage); background: var(--sage); color: var(--bg);
+  font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.wl-rsvp__submit:hover { background: transparent; color: var(--sage); }
+.wl-rsvp__submit:disabled { opacity: 0.6; }
+.wl-rsvp__note { font-size: 0.68rem; color: var(--dim); }
+.wl-rsvp__status, .wl-rsvp__error {
+  padding: 0.9rem 1.2rem; border-radius: 6px;
+  font-family: var(--font-display-wl), var(--font-indic, serif), serif; font-style: italic; font-size: 1.02rem;
+}
+.wl-rsvp__status { background: rgb(125 144 112 / 0.16); color: var(--sage); }
+.wl-rsvp__error { background: rgb(150 60 60 / 0.1); color: #7a2a2a; }
+
+/* Footer */
+.wl-footer { padding-block: clamp(3.5rem, 9vw, 6rem); border-top: 1px solid var(--line); }
+.wl-footer__msg { font-family: var(--font-display-wl), var(--font-indic, serif), serif; font-style: italic; font-weight: 300; font-size: clamp(1.5rem, 5vw, 2.3rem); color: var(--sage); }
+.wl-footer__sub { color: var(--dim); margin-top: 0.9rem; }
+.wl-footer__date { margin-top: 1.6rem; font-size: 0.7rem; letter-spacing: 0.3em; color: var(--gold); }
+.wl-footer__by { margin-top: 2.4rem; font-size: 0.7rem; color: var(--dim); }
+.wl-footer__by a { color: var(--gold); border-bottom: 1px solid var(--line-s); }
+
+/* Chrome */
+.wl-chrome {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50;
+  display: grid; gap: 9px;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.6s ease 1s, visibility 0s linear 1s;
+}
+.wl-chrome[data-open='true'] { opacity: 1; visibility: visible; }
+.wl-chrome__btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--paper); border: 1px solid var(--line-s); color: var(--sage);
+  box-shadow: 0 4px 14px rgb(46 58 49 / 0.12);
+  transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+.wl-chrome__btn:hover { background: var(--sage); color: var(--bg); transform: scale(1.06); }
+.wl-chrome__btn svg { width: 18px; height: 18px; }
+
+/* Scratch card over the date */
+.wl-scratch { border: 1px solid var(--line-s); background: var(--paper); }

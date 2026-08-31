@@ -1,0 +1,896 @@
+/* ==========================================================================
+   Royal Lotus — a Rajasthani palace at night
+   Signature: perfect bilateral symmetry, a slowly turning mandala behind the
+   names, and ceremonies as rolled farman scrolls with carved brass rods.
+   ========================================================================== */
+
+.rl {
+  --bg: #200409;
+  --bg-2: #33070f;
+  --door: #4a0d1d;
+  --gold: #c8a15a;
+  --gold-l: #e4c88b;
+  --gold-p: #f3e3be;
+  --gold-d: #7a5b1e;
+  --ink: #f6ecd9;
+  --dim: rgb(246 236 217 / 0.66);
+  --flame: #ffb347;
+  --line: rgb(200 161 90 / 0.3);
+  --line-s: rgb(200 161 90 / 0.62);
+
+  background:
+    radial-gradient(140% 80% at 50% 0%, rgb(107 18 38 / 0.55), transparent 62%),
+    radial-gradient(90% 60% at 50% 100%, rgb(200 161 90 / 0.1), transparent 60%),
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body-rl), 'Jost', var(--font-indic, sans-serif), sans-serif;
+}
+.rl::after {
+  content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 52%, rgb(15 2 5 / 0.55) 100%);
+}
+.rl > * { position: relative; z-index: 2; }
+
+/* ---------------- Gate: rope, diyas, lotus, doors ---------------- */
+.rl-gate {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: center; overflow: hidden;
+  transition: opacity 0.9s ease 0.9s, visibility 0s linear 1.8s;
+}
+.rl-gate[data-open='true'] { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.rl-door {
+  position: absolute; top: 0; bottom: 0; width: 51%;
+  /* Each door carries one half of the same painting, sized to the whole
+     viewport, so the two together read as one unbroken scene — then part
+     down the middle of the arch. The 2% overlap hides the seam. */
+  background-image:
+    linear-gradient(178deg, rgb(74 13 29 / 0.28) 0%, rgb(32 4 9 / 0.52) 78%),
+    url('/photos/royal-lotus/bg/gate.webp');
+  background-size: 100vw 100%, 100vw 100%;
+  background-repeat: no-repeat;
+  transition: transform 1.5s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.rl-door::before {
+  content: ''; position: absolute; inset: 26px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background-image: radial-gradient(circle, var(--line-s) 1.6px, transparent 1.8px);
+  background-size: 42px 42px; background-position: 12px 12px;
+  opacity: 0.5;
+}
+.rl-door--l { left: 0;  background-position: left  calc(50% + var(--pull, 0) * 0.35px); }
+.rl-door--r { right: 0; background-position: right calc(50% + var(--pull, 0) * 0.35px); }
+
+/* The carved lattice reads as a panel over a flat ground; over the painting
+   it just muddies it. */
+.rl-door::before { opacity: 0.16; }
+
+@media (max-width: 720px) {
+  .rl-door {
+    background-image:
+      linear-gradient(178deg, rgb(74 13 29 / 0.28) 0%, rgb(32 4 9 / 0.52) 78%),
+      url('/photos/royal-lotus/bg/gate-portrait.webp');
+  }
+}
+.rl-gate[data-open='true'] .rl-door--l { transform: translateX(-101%); }
+.rl-gate[data-open='true'] .rl-door--r { transform: translateX(101%); }
+
+.rl-glow {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(90% 55% at 50% 4%, rgb(255 179 71 / 0.34), transparent 62%);
+  opacity: 0; transition: opacity 1.6s ease 0.4s;
+}
+.rl-gate[data-lit='true'] .rl-glow { opacity: 1; }
+
+.rl-torana {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 4;
+  display: flex; justify-content: center; align-items: flex-start;
+  gap: clamp(14px, 4.5vw, 42px); padding-top: 6px;
+  pointer-events: none;
+}
+.rl-torana::before {
+  content: ''; position: absolute; top: 0; left: -4%; right: -4%; height: 68px;
+  border-bottom: 2px solid var(--line-s);
+  border-radius: 0 0 52% 52% / 0 0 100% 100%;
+}
+.rl-diya {
+  position: relative; width: clamp(20px, 5vw, 30px);
+  color: var(--line-s);
+  transform: translateY(var(--sag, 0px));
+  transition: color 0.6s ease, filter 0.6s ease;
+}
+.rl-diya svg { width: 100%; height: auto; }
+.rl-flame {
+  position: absolute; left: 50%; top: -10px; translate: -50% 0;
+  width: 9px; height: 15px;
+  border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 50% 72%, #fff3c4, var(--flame) 46%, transparent 78%);
+  opacity: 0; scale: 0.3;
+  transition: opacity 0.5s ease, scale 0.5s ease;
+}
+.rl-gate[data-lit='true'] .rl-diya {
+  color: var(--gold-l);
+  filter: drop-shadow(0 0 8px rgb(255 179 71 / 0.5));
+  transition-delay: calc(var(--i) * 110ms);
+}
+.rl-gate[data-lit='true'] .rl-flame {
+  opacity: 1; scale: 1;
+  transition-delay: calc(var(--i) * 110ms);
+  animation: rl-flicker 1.7s ease-in-out infinite alternate;
+}
+@keyframes rl-flicker {
+  0% { scale: 1; opacity: 0.88; }
+  40% { scale: 1.14 0.96; opacity: 1; }
+  70% { scale: 0.94 1.08; opacity: 0.82; }
+  100% { scale: 1.06; opacity: 1; }
+}
+
+.rl-rope {
+  position: absolute; top: 0; right: clamp(18px, 8vw, 90px); z-index: 5;
+  display: grid; justify-items: center;
+  padding: 0; background: none; border: 0;
+  cursor: grab; touch-action: none;
+  transition: opacity 0.6s ease;
+}
+.rl-rope[data-done='true'] { opacity: 0; pointer-events: none; }
+.rl-cord {
+  width: 3px; height: clamp(90px, 17vh, 150px);
+  background: repeating-linear-gradient(180deg, var(--gold-l) 0 5px, var(--gold) 5px 10px);
+  border-radius: 2px; transform-origin: top center;
+  transform: scaleY(calc(1 + var(--pull, 0) / 100));
+}
+.rl-tassel {
+  width: 26px; height: 34px;
+  translate: 0 calc(var(--pull, 0) * 1px);
+  background: radial-gradient(circle at 50% 22%, var(--gold-p), var(--gold) 55%, var(--gold-d));
+  border-radius: 46% 46% 40% 40% / 34% 34% 66% 66%;
+  box-shadow: 0 0 16px rgb(200 161 90 / 0.45);
+  position: relative;
+}
+.rl-tassel::after {
+  content: ''; position: absolute; left: 50%; top: 78%; translate: -50% 0;
+  width: 20px; height: 16px;
+  background: repeating-linear-gradient(90deg, var(--gold) 0 1.5px, transparent 1.5px 4px);
+  border-radius: 0 0 4px 4px;
+}
+.rl-rope:not([data-pulling='true']) .rl-cord,
+.rl-rope:not([data-pulling='true']) .rl-tassel {
+  transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1),
+              translate 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.rl-rope:not([data-pulling='true']):not([data-done='true']) .rl-tassel {
+  animation: rl-sway 3.4s ease-in-out infinite;
+}
+@keyframes rl-sway { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }
+
+.rl-stage {
+  position: relative; z-index: 3;
+  display: grid; justify-items: center; gap: 1.5rem;
+  text-align: center; padding: 2.25rem 1rem;
+  width: min(100%, 560px);
+  transition: opacity 0.5s ease, transform 0.8s ease;
+}
+.rl-gate[data-open='true'] .rl-stage { opacity: 0; transform: scale(1.12); }
+.rl-prompt {
+  font-size: 0.78rem; letter-spacing: 0.26em; text-transform: uppercase;
+  color: var(--dim); min-height: 1.6em;
+  transition: opacity 0.45s ease;
+}
+.rl-prompt[data-swapping='true'] { opacity: 0; }
+
+.rl-lotus-btn {
+  display: grid; place-items: center;
+  padding: 0; background: none; border: 0; cursor: default;
+  width: min(62vw, 260px); opacity: 0.34;
+  transition: opacity 1s ease, transform 0.9s ease;
+}
+.rl-gate[data-lit='true'] .rl-lotus-btn { opacity: 1; cursor: pointer; }
+.rl-gate[data-lit='true'] .rl-lotus-btn:hover { transform: translateY(-6px) scale(1.03); }
+.rl-gate[data-open='true'] .rl-lotus-btn { transform: scale(1.5); opacity: 0; }
+.rl-lotus { width: 100%; height: auto; overflow: visible; }
+.rl-petal {
+  transform-box: view-box; transform-origin: 100px 152px;
+  rotate: 0deg; transition: rotate 1.25s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.rl-gate[data-lit='true'] .rl-petal {
+  rotate: var(--a); transition-delay: calc(var(--i, 0) * 55ms);
+}
+.rl-petal--back { fill: rgb(107 18 38 / 0.9); stroke: var(--gold); stroke-width: 1.2; }
+.rl-petal--front { fill: rgb(138 27 51 / 0.95); stroke: var(--gold-l); stroke-width: 1.2; }
+.rl-heart {
+  fill: var(--gold-l); r: 0;
+  transition: r 0.8s ease 0.5s;
+  filter: drop-shadow(0 0 12px rgb(255 179 71 / 0.7));
+}
+.rl-gate[data-lit='true'] .rl-heart { r: 9; }
+
+/* ---------------- Body ---------------- */
+.rl-wrap { width: min(100% - 2.5rem, 940px); margin-inline: auto; }
+.rl-wrap--tight { width: min(100% - 2.5rem, 660px); margin-inline: auto; }
+.rl-section { padding-block: clamp(4rem, 11vw, 7.5rem); }
+
+.rl-head { text-align: center; display: grid; gap: 1rem; justify-items: center; }
+.rl-eyebrow {
+  font-size: 0.72rem; letter-spacing: 0.32em; text-transform: uppercase;
+  color: var(--gold);
+}
+.rl-title {
+  font-family: var(--font-display-rl), var(--font-indic, serif), serif;
+  font-size: clamp(1.8rem, 5.4vw, 2.9rem);
+  font-weight: 400; line-height: 1.14; color: var(--gold-p);
+}
+.rl-rule {
+  display: flex; align-items: center; justify-content: center; gap: 1rem;
+  color: var(--gold); margin-block: 1.5rem;
+}
+.rl-rule::before, .rl-rule::after {
+  content: ''; height: 1px; flex: 1; max-width: 130px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.rl-rule::after { background: linear-gradient(90deg, currentColor, transparent); }
+.rl-rule svg { width: 22px; height: 22px; flex: none; }
+
+/* Names, framed by a turning mandala */
+.rl-hero {
+  text-align: center; position: relative; overflow: hidden;
+  isolation: isolate;
+}
+/* The painting bleeds across the top at its own proportions rather than
+   being cropped to fill a tall section — `cover` on a full-height hero
+   magnified a 1376px-wide scene until only the masonry showed. It fades into
+   the ground before the buttons, so nothing sits on busy artwork. */
+.rl-hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  /* The band carries the painting's own proportions, so the fade can be
+     pinned to the picture's bottom edge instead of the section's — a fade
+     measured against the section left a hard seam wherever the two differed. */
+  bottom: auto; aspect-ratio: 1376 / 768;
+  background:
+    linear-gradient(to bottom,
+      rgb(32 4 9 / 0.28) 0%,
+      rgb(32 4 9 / 0.42) 40%,
+      rgb(32 4 9 / 0.80) 78%,
+      var(--bg) 100%),
+    url('/photos/royal-lotus/bg/hero.webp') top center / 100% 100% no-repeat;
+}
+@media (max-width: 720px) {
+  .rl-hero::before {
+    background-image:
+      linear-gradient(to bottom,
+        rgb(32 4 9 / 0.34) 0%,
+        rgb(32 4 9 / 0.52) 34%,
+        rgb(32 4 9 / 0.88) 64%,
+        var(--bg) 80%),
+      url('/photos/royal-lotus/bg/hero-portrait.webp');
+    background-size: auto, cover;
+  }
+}
+/* The turning mandala was the hero's only ornament; against a painted garden
+   it is one pattern too many. */
+.rl-hero .rl-mandala { opacity: 0.045; }
+.rl-mandala {
+  position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+  width: min(112vw, 720px); aspect-ratio: 1;
+  color: var(--gold); opacity: 0.1; pointer-events: none;
+  animation: rl-spin 240s linear infinite;
+}
+@keyframes rl-spin { to { rotate: 360deg; } }
+/* The mandala is decoration and must stay out of the flow. This rule has the
+   same specificity as .rl-mandala and comes later, so without the exclusion it
+   wins and the ornament occupies ~900px of layout, pushing the names off the
+   first screen. */
+.rl-hero > *:not(.rl-mandala) { position: relative; }
+.rl-names {
+  font-family: var(--font-script-rl), var(--font-indic, serif), serif;
+  font-size: clamp(3rem, 14vw, 6.4rem); line-height: 0.96; font-weight: 500;
+  color: var(--gold-p); margin-block: 1rem;
+}
+.rl-amp { display: block; font-style: italic; font-size: 0.34em; color: var(--gold); margin-block: 0.12em; }
+.rl-sub { font-size: 0.72rem; letter-spacing: 0.34em; text-transform: uppercase; color: var(--gold); }
+.rl-meta { font-family: var(--font-display-rl), var(--font-indic, serif), serif; font-size: 1.25rem; margin-top: 1rem; }
+.rl-meta span { display: block; font-size: 0.74em; color: var(--dim); margin-top: 0.3em; }
+.rl-actions { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin-top: 2.25rem; }
+
+.rl-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6em;
+  padding: 0.9em 1.9em;
+  font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase;
+  border-radius: 999px;
+  background: linear-gradient(140deg, var(--gold), var(--gold-l) 52%, var(--gold-d));
+  color: #2a1b06; border: 0;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  box-shadow: 0 6px 20px rgb(200 161 90 / 0.22);
+}
+.rl-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgb(200 161 90 / 0.34); }
+.rl-btn--ghost {
+  background: transparent; color: var(--gold-l);
+  box-shadow: inset 0 0 0 1.2px var(--line-s);
+}
+.rl-btn--ghost:hover { background: rgb(200 161 90 / 0.1); box-shadow: inset 0 0 0 1.2px var(--gold); }
+.rl-btn--sm { padding: 0.62em 1.2em; font-size: 0.72rem; }
+
+/* Countdown as brass plaques */
+.rl-count { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(0.6rem, 3vw, 1.6rem); margin-top: 2.25rem; }
+.rl-count__box {
+  min-width: clamp(66px, 19vw, 104px); padding: 1rem 0.625rem;
+  border-radius: 10px; text-align: center;
+  background: linear-gradient(178deg, rgb(107 18 38 / 0.42), rgb(51 7 15 / 0.42));
+  border: 1px solid var(--line);
+}
+.rl-count__n {
+  display: block; font-family: var(--font-display-rl), var(--font-indic, serif), serif;
+  font-size: clamp(1.6rem, 6vw, 2.5rem); line-height: 1;
+  color: var(--gold-p); font-variant-numeric: tabular-nums;
+}
+.rl-count__l {
+  display: block; margin-top: 0.5em;
+  font-size: 0.58rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold);
+}
+.rl-count__done { font-family: var(--font-script-rl), var(--font-indic, serif), serif; font-style: italic; font-size: 1.6rem; color: var(--gold-p); }
+
+/* Ceremonies as farman scrolls */
+.rl-events { display: grid; gap: 1.5rem; margin-top: 3.25rem; }
+@media (min-width: 760px) { .rl-events { grid-template-columns: 1fr 1fr; } }
+.rl-scroll {
+  position: relative; overflow: hidden; border-radius: 10px;
+  border: 1px solid var(--line);
+  background: linear-gradient(178deg, rgb(246 236 217 / 0.07), rgb(246 236 217 / 0.03));
+  transition: border-color 0.5s ease, transform 0.5s ease, box-shadow 0.5s ease;
+}
+.rl-scroll:hover { border-color: var(--line-s); transform: translateY(-4px); box-shadow: 0 14px 36px rgb(0 0 0 / 0.34); }
+/* carved brass rods top and bottom */
+.rl-scroll::before, .rl-scroll::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 5px; opacity: 0.7;
+  background: linear-gradient(90deg,
+    var(--gold-l) 0 14px, var(--gold) 14px, var(--gold) calc(100% - 14px),
+    var(--gold-l) calc(100% - 14px) 100%);
+}
+.rl-scroll::before { top: 0; }
+.rl-scroll::after { bottom: 0; }
+.rl-scroll summary { display: flex; align-items: center; gap: 1rem; padding: 1.5rem; }
+.rl-scroll__icon {
+  width: 44px; height: 44px; flex: none;
+  display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--line-s); color: var(--gold-l);
+  background: rgb(200 161 90 / 0.07);
+}
+.rl-scroll__icon svg { width: 24px; height: 24px; }
+.rl-scroll__head { flex: 1; min-width: 0; }
+.rl-scroll__name { font-family: var(--font-display-rl), var(--font-indic, serif), serif; font-size: 1.25rem; line-height: 1.2; color: var(--gold-p); }
+.rl-scroll__when { margin-top: 0.3em; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.rl-scroll__chev {
+  flex: none; width: 10px; height: 10px; rotate: 45deg;
+  border-right: 1.5px solid var(--gold); border-bottom: 1.5px solid var(--gold);
+  transition: rotate 0.4s ease;
+}
+.rl-scroll[open] .rl-scroll__chev { rotate: -135deg; }
+.rl-scroll__body {
+  padding: 0 1.5rem 1.5rem; display: grid; gap: 1rem; justify-items: start;
+  animation: rl-unfurl 0.55s ease;
+}
+@keyframes rl-unfurl { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.rl-scroll__desc {
+  width: 100%; padding-top: 1rem; border-top: 1px solid var(--line);
+  font-family: var(--font-script-rl), var(--font-indic, serif), serif; font-style: italic; font-size: 1.05rem; color: var(--dim);
+}
+.rl-scroll__where { display: flex; gap: 0.6em; align-items: flex-start; font-size: 0.88rem; }
+.rl-scroll__where svg { width: 17px; height: 17px; flex: none; margin-top: 0.28em; color: var(--gold); }
+
+/* Story */
+.rl-story {
+  text-align: center; position: relative;
+  padding-block: clamp(4rem, 11vw, 7rem);
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgb(74 13 29 / 0.5), transparent 66%);
+}
+/* The cartouche below already carries two peacocks; the SVG motif would be a
+   third one saying the same thing. */
+.rl-story__motif { display: none; }
+.rl-story__text {
+  font-family: var(--font-script-rl), var(--font-indic, serif), serif;
+  font-size: clamp(1.1rem, 3.1vw, 1.5rem); font-style: italic; line-height: 1.72;
+  max-width: 60ch; margin-inline: auto;
+}
+.rl-hashtag {
+  display: inline-block; margin-top: 2.25rem;
+  font-family: var(--font-display-rl), var(--font-indic, serif), serif; font-size: 1.15rem; letter-spacing: 0.1em;
+  color: var(--gold-p); padding: 0.6em 1.5em;
+  border: 1px solid var(--line-s); border-radius: 999px;
+}
+
+/* Gallery */
+.rl-gallery { display: grid; gap: 1rem; margin-top: 3.25rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.rl-tile {
+  position: relative; overflow: hidden; border-radius: 10px; aspect-ratio: 4 / 5;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, rgb(107 18 38 / 0.5), rgb(32 4 9 / 0.9));
+  display: grid; place-items: center;
+  transition: transform 0.6s ease, border-color 0.5s ease;
+}
+.rl-tile:nth-child(3n + 2) { background: linear-gradient(160deg, rgb(31 77 61 / 0.42), rgb(32 4 9 / 0.9)); }
+.rl-tile:nth-child(3n + 3) { background: linear-gradient(160deg, rgb(20 73 92 / 0.42), rgb(32 4 9 / 0.9)); }
+.rl-tile:hover { transform: scale(1.02); border-color: var(--line-s); }
+.rl-tile img { width: 100%; height: 100%; object-fit: cover; }
+.rl-tile__ph { display: grid; justify-items: center; gap: 0.6rem; color: var(--gold); opacity: 0.5; }
+.rl-tile__ph svg { width: 30px; height: 30px; }
+.rl-tile__ph span { font-size: 0.58rem; letter-spacing: 0.22em; text-transform: uppercase; }
+.rl-tile__cap {
+  position: absolute; inset: auto 0 0; padding: 1.5rem 1rem 1rem;
+  font-family: var(--font-script-rl), var(--font-indic, serif), serif; font-style: italic; font-size: 0.9rem;
+  color: var(--gold-p); text-align: center;
+  background: linear-gradient(180deg, transparent, rgb(15 2 5 / 0.86));
+}
+
+/* Essentials */
+.rl-cards { display: grid; gap: 1rem; margin-top: 3.25rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.rl-card {
+  padding: 1.5rem; border-radius: 10px; border: 1px solid var(--line);
+  background: linear-gradient(178deg, rgb(246 236 217 / 0.06), rgb(246 236 217 / 0.02));
+  display: grid; gap: 0.625rem; justify-items: start;
+  transition: border-color 0.5s ease, transform 0.5s ease;
+}
+.rl-card:hover { border-color: var(--line-s); transform: translateY(-3px); }
+.rl-card__icon { color: var(--gold); }
+.rl-card__icon svg { width: 24px; height: 24px; }
+.rl-card h3 { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+.rl-card p { font-size: 0.9rem; color: var(--dim); }
+
+/* RSVP */
+.rl-rsvp {
+  margin-top: 3.25rem; padding: clamp(1.6rem, 5vw, 3rem);
+  border-radius: 18px; border: 1px solid var(--line-s);
+  background: linear-gradient(178deg, rgb(107 18 38 / 0.3), rgb(32 4 9 / 0.55));
+  display: grid; gap: 1.5rem; position: relative;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.34);
+}
+.rl-rsvp::before {
+  content: ''; position: absolute; inset: 9px; pointer-events: none;
+  border: 1px solid var(--line); border-radius: 13px;
+}
+.rl-rsvp > * { position: relative; }
+.rl-rsvp__grid { display: grid; gap: 1.5rem 1rem; grid-template-columns: 1fr 1fr; }
+@media (max-width: 620px) { .rl-rsvp__grid { grid-template-columns: 1fr; } }
+.rl-rsvp__field { display: grid; gap: 0.5rem; }
+.rl-rsvp__field label, .rl-rsvp legend {
+  font-size: 0.68rem; font-weight: 500; letter-spacing: 0.19em; text-transform: uppercase; color: var(--gold);
+}
+.rl-rsvp input, .rl-rsvp select, .rl-rsvp textarea {
+  min-height: 52px; padding: 0.95em 1.1em;
+  background: rgb(15 2 5 / 0.46);
+  border: 1px solid var(--line); border-radius: 10px; color: var(--ink);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+.rl-rsvp select {
+  padding-right: 2.9em;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23E4C88B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 1.15em center;
+}
+.rl-rsvp textarea { min-height: 128px; }
+.rl-rsvp input::placeholder, .rl-rsvp textarea::placeholder { color: rgb(246 236 217 / 0.36); }
+.rl-rsvp input:focus, .rl-rsvp select:focus, .rl-rsvp textarea:focus {
+  outline: none; background: rgb(15 2 5 / 0.66); border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(200 161 90 / 0.22);
+}
+.rl-rsvp option { background: var(--bg-2); color: var(--ink); }
+.rl-rsvp__events { display: grid; gap: 0.5rem; }
+.rl-rsvp__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.rl-rsvp__chip { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.rl-rsvp__chip input { position: absolute; opacity: 0; width: 0; height: 0; min-height: 0; }
+.rl-rsvp__chip span {
+  display: inline-flex; align-items: center; gap: 0.55em;
+  min-height: 42px; padding: 0.55em 1.15em;
+  border: 1px solid var(--line); border-radius: 999px;
+  color: var(--dim); cursor: pointer; user-select: none;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+.rl-rsvp__chip span::before {
+  content: ''; flex: none; width: 15px; height: 15px; border-radius: 50%;
+  border: 1px solid var(--line-s);
+  background-repeat: no-repeat; background-position: center; background-size: 9px 9px;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+.rl-rsvp__chip input:checked + span { background: rgb(200 161 90 / 0.18); border-color: var(--gold); color: var(--gold-p); }
+.rl-rsvp__chip input:checked + span::before {
+  background-color: var(--gold); border-color: var(--gold);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5.5 5.5L20 6' fill='none' stroke='%23331F05' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.rl-rsvp__submit {
+  justify-self: stretch;
+  padding: 0.95em 1.9em; border: 0; border-radius: 999px;
+  font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase;
+  background: linear-gradient(140deg, var(--gold), var(--gold-l) 52%, var(--gold-d));
+  color: #2a1b06;
+  transition: transform 0.4s ease;
+}
+.rl-rsvp__submit:hover { transform: translateY(-2px); }
+.rl-rsvp__submit:disabled { opacity: 0.6; transform: none; }
+.rl-rsvp__note { text-align: center; font-size: 0.72rem; color: var(--dim); }
+.rl-rsvp__status, .rl-rsvp__error {
+  padding: 1rem 1.5rem; border-radius: 10px; text-align: center;
+  font-family: var(--font-script-rl), var(--font-indic, serif), serif; font-style: italic; font-size: 1.1rem;
+}
+.rl-rsvp__status { background: rgb(200 161 90 / 0.12); border: 1px solid var(--line-s); color: var(--gold-p); }
+.rl-rsvp__error { background: rgb(138 27 51 / 0.18); border: 1px solid rgb(200 90 110 / 0.4); color: #ffd9df; }
+
+/* Footer */
+.rl-footer { text-align: center; padding-block: clamp(3.5rem, 9vw, 6rem); border-top: 1px solid var(--line); }
+.rl-footer__msg { font-family: var(--font-script-rl), var(--font-indic, serif), serif; font-style: italic; font-size: clamp(1.5rem, 5vw, 2.2rem); color: var(--gold-p); }
+.rl-footer__sub { color: var(--dim); font-size: 0.9rem; margin-top: 1rem; }
+.rl-footer__date { font-family: var(--font-display-rl), var(--font-indic, serif), serif; letter-spacing: 0.3em; color: var(--gold); margin-top: 1.5rem; font-size: 0.88rem; }
+.rl-footer__by { margin-top: 3.25rem; font-size: 0.72rem; color: rgb(246 236 217 / 0.62); }
+.rl-footer__by a { color: var(--gold); }
+
+/* Chrome */
+.rl-chrome {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50;
+  display: grid; gap: 10px;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.6s ease 1.2s, visibility 0s linear 1.2s;
+}
+.rl-chrome[data-open='true'] { opacity: 1; visibility: visible; }
+.rl-chrome__btn {
+  width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgb(51 7 15 / 0.82); backdrop-filter: blur(8px);
+  border: 1px solid var(--line-s); color: var(--gold-l);
+  transition: transform 0.35s ease, background 0.35s ease;
+}
+.rl-chrome__btn:hover { transform: scale(1.08); background: rgb(107 18 38 / 0.9); }
+.rl-chrome__btn svg { width: 20px; height: 20px; }
+
+/* ---------------- Traditional ornament ---------------- */
+/* Paisley (ambi) at the corners of the RSVP card, the way a lehenga border
+   turns a corner. */
+.rl-paisley {
+  position: absolute; width: clamp(40px, 8vw, 58px); aspect-ratio: 1;
+  color: var(--gold); opacity: 0.42; pointer-events: none;
+}
+.rl-paisley--tl { top: 14px; left: 14px; }
+.rl-paisley--br { bottom: 14px; right: 14px; transform: rotate(180deg); }
+
+/* Scratch card over the date */
+.rl-scratch { border: 1px solid var(--line-s); background: rgb(107 18 38 / 0.25); }
+
+/* ---------------- painting adjustments ----------------
+   The gate is a painted scene rather than a flat ground, so three things
+   that read well on colour have to give way to it.
+   ------------------------------------------------------ */
+
+/* 1. The doors meet at the centre of the arch. A bright rule there sliced the
+      archway in two; a soft shadow on each inner edge reads as the gap
+      between two closed leaves instead. */
+.rl-door--l { box-shadow: inset -18px 0 26px -18px rgb(0 0 0 / 0.75); }
+.rl-door--r { box-shadow: inset  18px 0 26px -18px rgb(0 0 0 / 0.75); }
+
+/* 2. The painting hangs its own rope and tassel dead centre. Drawing a second
+      one in CSS put two tassels on screen, so the button becomes a hit area
+      over the painted one and the cord and tassel graphics stand down. */
+.rl-rope {
+  top: 0; right: auto; left: 50%; translate: -50% 0;
+  width: clamp(64px, 9vw, 104px);
+  height: clamp(240px, 46vh, 460px);
+  display: block;
+}
+.rl-rope .rl-cord,
+.rl-rope .rl-tassel { display: none; }
+
+/* An invitation to pull, sitting behind the painted tassel. */
+.rl-rope::after {
+  content: ''; position: absolute; inset: auto 0 8% 0; height: 46%;
+  background: radial-gradient(58% 50% at 50% 62%, rgb(255 179 71 / 0.30), transparent 70%);
+  opacity: 0; transition: opacity 0.5s ease;
+  animation: rl-beckon 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.rl-rope[data-done='true']::after { animation: none; opacity: 0; }
+.rl-rope:hover::after, .rl-rope:focus-visible::after { opacity: 1; animation: none; }
+
+@keyframes rl-beckon { 0%, 100% { opacity: 0.28; } 50% { opacity: 0.72; } }
+
+/* 3. The scene leans into the pull, then springs back on release. */
+.rl-gate:not([data-pulling='true']) .rl-door {
+  transition: transform 1.5s cubic-bezier(0.7, 0, 0.2, 1),
+              background-position 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-rope::after { animation: none; opacity: 0.4; }
+}
+
+/* ---------------- the peacock cartouche ----------------
+   Everything in this section sits inside the painting.
+
+   Two sets of coordinates were measured off the source artwork (1376 x 768).
+   The clear field between the birds — where prose can go without crossing a
+   feather — runs x 36% to 64%, y 18% to 70%. The two name plates each span
+   11.63% of the width and 5.60% of the height, tops at 74.87%, the left
+   starting at 37.79% and the right at 50.87%.
+
+   Locking the element to the artwork's aspect ratio is what makes those
+   numbers hold at every width.
+   -------------------------------------------------------- */
+.rl-cartouche {
+  position: relative;
+  /* Full-bleed: the painting is the feature, and boxing it into the text
+     column wasted most of the screen. .tpl already hides horizontal overflow,
+     so breaking out to 100vw is safe. */
+  width: 100vw;
+  margin: clamp(2rem, 5vw, 3.5rem) calc(50% - 50vw) 0;
+  aspect-ratio: 1376 / 768;
+  container-type: inline-size;
+  background: url('/photos/royal-lotus/bg/story.webp') center / 100% 100% no-repeat;
+}
+
+/* --- the story, written into the field --- */
+.rl-cartouche__text {
+  position: absolute;
+  left: 36%; right: 36%; top: 18%;
+  display: grid; justify-items: center; gap: 0.9cqw;
+  text-align: center;
+  color: var(--gold-p);
+}
+
+/* The field is a mid-tone rose: gold on it measures 3.90:1, under AA, and no
+   ink is dark enough to pass the other way. A 30% wash of the template's own
+   maroon takes it to 5.97:1 while the painted texture still reads through. */
+.rl-cartouche__text::before {
+  content: ''; position: absolute; z-index: -1;
+  inset: -8% -14%;
+  background: radial-gradient(58% 50% at 50% 50%,
+    rgb(42 7 16 / 0.30) 0%, rgb(42 7 16 / 0.26) 62%, transparent 100%);
+}
+
+.rl-cartouche__title {
+  font-family: var(--font-display-rl), var(--font-indic, serif), serif;
+  font-size: clamp(1.1rem, 3.1cqw, 3rem);
+  font-weight: 400; line-height: 1.15; margin: 0;
+  color: var(--gold-p);
+}
+
+.rl-cartouche__rule {
+  display: block; width: 34%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0.4cqw 0 0.8cqw;
+}
+
+.rl-cartouche__story {
+  font-family: var(--font-script-rl), var(--font-indic, serif), serif;
+  font-style: italic;
+  font-size: clamp(0.72rem, 1.42cqw, 1.5rem);
+  line-height: 1.68;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* --- the hashtag, between the story and the plates --- */
+.rl-cartouche__hash {
+  position: absolute; left: 50%; top: 67.5%; translate: -50% 0;
+  margin: 0;
+  font-size: clamp(0.6rem, 1.35cqw, 1.05rem);
+  letter-spacing: 0.12em;
+  color: var(--gold-p);
+  /* Its own plaque, in the livery of the two painted ones: 11.2:1. */
+  padding: 0.35em 1.1em;
+  background: rgb(74 13 29 / 0.92);
+  border: 1px solid rgb(200 161 90 / 0.55);
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+/* --- the two painted plates --- */
+.rl-plate {
+  position: absolute;
+  top: 74.87%; height: 5.6%; width: 11.63%;
+  display: grid; place-items: center;
+  margin: 0; padding: 0 0.6%;
+  color: var(--gold-p);
+  font-family: var(--font-display-rl), var(--font-indic, serif), serif;
+  line-height: 1;
+}
+.rl-plate--l { left: 37.79%; }
+.rl-plate--r { left: 50.87%; }
+
+/* The plate is a fixed 11.63% of the cartouche, so the type has to answer to
+   the name's length. Measured against this face a glyph averages 0.555em,
+   which puts the widest that fits at about 18cqw / characters. Clipping a
+   bride's name is not an option, so it shrinks instead. */
+.rl-plate span {
+  display: block; max-width: 100%;
+  font-size: max(0.62rem, min(2.1cqw, 18cqw / var(--len, 8)));
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* ---------------- narrow screens ----------------
+   Below this the oval's interior is a few centimetres across and prose in it
+   would be unreadable, so the painting becomes a header and the same markup
+   is laid out beneath it.
+   ------------------------------------------------- */
+@media (max-width: 1023px) {
+  .rl-cartouche {
+    aspect-ratio: auto;
+    padding: min(42vw, 380px) 1.25rem 2rem;
+    background: none;
+  }
+
+  /* The artwork becomes a header. It is masked away above its own name
+     plates — leaving them visible would show two empty boxes directly above
+     the real names set below. The mask percentages are of the picture, which
+     is why it needs the aspect ratio the parent has given up. */
+  .rl-cartouche::before {
+    content: ''; position: absolute; inset: 0 0 auto 0;
+    aspect-ratio: 1376 / 768;
+    background: url('/photos/royal-lotus/bg/story.webp') top center / 100% 100% no-repeat;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 56%, transparent 72%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 56%, transparent 72%);
+  }
+
+  .rl-cartouche__text {
+    position: static; inset: auto;
+    gap: 0.75rem; max-width: 46ch; margin-inline: auto;
+  }
+  .rl-cartouche__text::before { display: none; }
+  .rl-cartouche__title { font-size: clamp(1.6rem, 7vw, 2.2rem); }
+  .rl-cartouche__rule { width: 90px; margin: 0.2rem 0 0.5rem; }
+  .rl-cartouche__story { font-size: clamp(1rem, 4vw, 1.15rem); }
+
+  .rl-cartouche__hash {
+    position: static; translate: none;
+    justify-self: center; margin: 1.4rem auto 0; width: fit-content;
+    font-size: 0.85rem;
+  }
+
+  .rl-plate {
+    position: static; width: auto; height: auto;
+    display: inline-grid; padding: 0.45rem 1.1rem;
+    border: 1.5px solid var(--gold); border-radius: 3px;
+    background: rgb(74 13 29 / 0.8);
+  }
+  .rl-plate span { font-size: 1.05rem; }
+  .rl-plate--l { margin: 1.2rem 0.3rem 0; }
+  .rl-plate--r { margin: 1.2rem 0.3rem 0; }
+}
+
+@media (max-width: 1023px) {
+  /* The plates and hashtag are inline-level once static, so the cartouche
+     needs to centre them rather than rely on the grid above. */
+  .rl-cartouche { text-align: center; }
+}
+
+/* ---------------- the invitation line, in the archway ----------------
+   The painted arch left a tall empty space under the buttons. This fills it
+   with the two things a card actually says there: the formal invitation, and
+   what the guest is being invited to.
+   ---------------------------------------------------------------------- */
+.rl-invite {
+  display: grid; justify-items: center; gap: 1.1rem;
+  margin-top: clamp(1.8rem, 4vw, 3rem);
+}
+
+.rl-invite__line {
+  position: relative;
+  margin: 0;
+  font-family: var(--font-script-rl), var(--font-indic, serif), serif;
+  font-style: italic;
+  font-size: clamp(1rem, 2.1vw, 1.5rem);
+  line-height: 1.5;
+  color: var(--gold-p);
+  /* Wide enough that the usual wording sits on one line, so the hairlines
+     flank it rather than floating beside a two-line block. */
+  max-width: 42ch;
+}
+/* A hairline either side, the width of the line itself. */
+.rl-invite__line::before,
+.rl-invite__line::after {
+  content: ''; position: absolute; top: 50%;
+  width: clamp(26px, 6vw, 72px); height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.rl-invite__line::before { right: calc(100% + 1.1rem); }
+@media (max-width: 620px) {
+  /* Too little room for rules either side once the line wraps. */
+  .rl-invite__line::before, .rl-invite__line::after { display: none; }
+}
+.rl-invite__line::after {
+  left: calc(100% + 1.1rem);
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+.rl-invite__events {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 0.4rem clamp(0.7rem, 1.8vw, 1.4rem);
+  font-size: clamp(0.6rem, 1.05vw, 0.76rem);
+  letter-spacing: 0.26em; text-transform: uppercase;
+  color: var(--gold);
+}
+/* A lotus pip between ceremonies, not on the ends. */
+.rl-invite__events li { position: relative; }
+.rl-invite__events li + li::before {
+  content: '❁';
+  position: absolute; right: calc(100% + clamp(0.35rem, 0.9vw, 0.7rem));
+  font-size: 0.7em; letter-spacing: 0; opacity: 0.55;
+}
+
+@media (max-width: 560px) {
+  /* Six ceremonies wrap to three cramped rows on a phone; the strip earns its
+     place on wider screens only. */
+  .rl-invite__events { display: none; }
+}
+
+/* ---------------- the details section ----------------
+   The cover announces; this section is where a guest reads the date, the
+   venue, and decides. It opens on the formal line because the names have
+   already been said — repeating them here made the page feel like it started
+   twice.
+   ------------------------------------------------------ */
+
+
+
+/* ---------------- the cover's announcement ----------------
+   Sized to the painted archway behind it. Larger and the names climb out of
+   the opening onto the carved masonry, which reads as a mistake.
+   ----------------------------------------------------------- */
+.rl-gate__sub {
+  font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--dim);
+}
+.rl-gate__names {
+  font-family: var(--font-script-rl), var(--font-indic, serif), serif;
+  font-size: clamp(2.6rem, 9.5vw, 5rem);
+  font-weight: 500; line-height: 0.98;
+  color: var(--gold-p);
+  margin: 0.4rem 0 0;
+  text-shadow: 0 2px 26px rgb(20 3 8 / 0.6);
+}
+.rl-gate__amp {
+  display: block; font-style: italic;
+  font-size: 0.38em; line-height: 1.5;
+  color: var(--gold);
+}
+.rl-gate__tagline {
+  font-size: clamp(0.66rem, 1.9vw, 0.8rem);
+  letter-spacing: 0.34em; text-transform: uppercase;
+  color: var(--dim);
+  margin: 0.5rem 0 0;
+}
+
+/* ---------------- the cover reveals in two beats ----------------
+   Closed, there is one thing to do and nothing to read. Pulling the rope
+   lights the diyas and the announcement fades up with them. The copy keeps
+   its layout space throughout, so nothing shifts when it arrives, and it is
+   visibility:hidden rather than merely transparent so a screen reader does
+   not read out the names while the guest is still looking at a closed gate.
+   ----------------------------------------------------------------- */
+.rl-gate__sub,
+.rl-gate__names,
+.rl-gate__tagline {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition: opacity 0.9s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0s linear 0.9s;
+}
+.rl-gate[data-lit='true'] .rl-gate__sub,
+.rl-gate[data-lit='true'] .rl-gate__names,
+.rl-gate[data-lit='true'] .rl-gate__tagline {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 1s ease, transform 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0s;
+}
+/* Staggered, so the eye reads down: families, then names, then the line. */
+.rl-gate[data-lit='true'] .rl-gate__sub     { transition-delay: 0.35s; }
+.rl-gate[data-lit='true'] .rl-gate__names   { transition-delay: 0.6s; }
+.rl-gate[data-lit='true'] .rl-gate__tagline { transition-delay: 0.95s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-gate__sub, .rl-gate__names, .rl-gate__tagline { transform: none; }
+}
+
+/* The names moved to the cover, so this section opens straight onto the
+   scratch card. Extra room at the top lets the painted gateway read as a
+   scene before the content sits on it. */
+.rl-hero { padding-top: clamp(4.5rem, 18vw, 14rem); }

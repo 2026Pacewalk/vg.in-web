@@ -1,0 +1,642 @@
+/* ==========================================================================
+   Saat Phere — a maroon-and-gold Hindu wedding card
+   Signature: the seven pheras walked around a fire to open it, painted
+   backdrops that change with each section, ceremonies on mehrab plaques, and
+   the story written on a cream patra.
+   ========================================================================== */
+
+.sp {
+  --bg: #240711;
+  --bg-2: #3a0d1c;
+  --wine: #4a0f20;
+  --gold: #c9a227;
+  --gold-l: #e2c46e;
+  --gold-p: #f7ebc8;
+  --gold-d: #7a5b1e;
+  --rose: #e5a3ab;
+  --ink: #f8eedf;
+  --dim: rgb(248 238 223 / 0.68);
+  --line: rgb(201 162 39 / 0.32);
+  --line-s: rgb(201 162 39 / 0.66);
+  --cream: #f6efe0;
+  --cream-ink: #4a2a20;
+
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body-sp), var(--font-indic, sans-serif), sans-serif;
+}
+
+/* An <Icon> with no width/height renders at the sprite's own 300x150 and
+   spills far outside whatever box it was given. Every icon here lives in a
+   sized holder, so make the glyph fill it. */
+.sp-diya svg,
+.sp-card__icon svg,
+.sp-note__icon svg,
+.sp-shot__blank svg {
+  width: 100%; height: 100%; display: block;
+}
+
+/* --------------------------------------------------------------- gate --- */
+.sp-gate {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: center; overflow: hidden;
+  transition: opacity 1s ease 0.5s, visibility 0s linear 1.5s;
+}
+.sp-gate[data-open='true'] { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* The painted card: cupola, elephants, peacocks, roses. */
+.sp-gate__art {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(to bottom, rgb(36 7 17 / 0.34), rgb(36 7 17 / 0.52)),
+    url('/photos/saat-phere/gate.webp') center / cover no-repeat;
+  transition: transform 1.6s cubic-bezier(0.7, 0, 0.2, 1), filter 1.2s ease;
+}
+.sp-gate[data-lit='true'] .sp-gate__art { filter: brightness(1.12) saturate(1.06); }
+.sp-gate[data-open='true'] .sp-gate__art { transform: scale(1.14); }
+
+@media (max-width: 720px) {
+  .sp-gate__art {
+    background-image:
+      linear-gradient(to bottom, rgb(36 7 17 / 0.38), rgb(36 7 17 / 0.56)),
+      url('/photos/saat-phere/gate-portrait.webp');
+  }
+}
+
+.sp-stage {
+  position: relative; z-index: 2;
+  display: grid; justify-items: center; gap: 0.5rem;
+  text-align: center; padding: 2rem 1.25rem;
+  width: min(100%, 620px);
+  transition: opacity 0.6s ease, transform 0.9s ease;
+}
+.sp-gate[data-open='true'] .sp-stage { opacity: 0; transform: scale(1.08); }
+
+.sp-gate__sub {
+  font-size: 0.7rem; letter-spacing: 0.32em; text-transform: uppercase;
+  color: var(--dim); margin: 0;
+}
+.sp-gate__names {
+  font-family: var(--font-display-sp), var(--font-indic, serif), serif;
+  /* Sized to sit inside the painted card's clear middle rather than over the
+     roses in its corners. */
+  font-size: clamp(2.2rem, 8vw, 4.2rem);
+  line-height: 1.06; margin: 0.5rem 0 0;
+  color: var(--gold-p);
+  text-shadow: 0 2px 30px rgb(20 3 8 / 0.7);
+}
+.sp-gate__amp {
+  display: block;
+  font-family: var(--font-script-sp), var(--font-indic, serif), serif;
+  font-style: italic; font-size: 0.42em; color: var(--gold-l);
+  line-height: 1.6;
+}
+.sp-gate__tagline {
+  font-size: clamp(0.64rem, 1.9vw, 0.78rem);
+  letter-spacing: 0.34em; text-transform: uppercase;
+  color: var(--dim); margin: 0.35rem 0 0;
+}
+
+/* ---- the fire, and the seven rounds around it ---- */
+.sp-agni {
+  position: relative;
+  display: grid; place-items: center;
+  width: clamp(190px, 46vw, 250px); aspect-ratio: 1;
+  margin-top: 1.4rem;
+  padding: 0; border: 0; background: none; cursor: pointer;
+}
+
+.sp-agni__ring { position: absolute; inset: 0; }
+.sp-diya {
+  position: absolute; top: 50%; left: 50%;
+  width: 22px; height: 22px; margin: -11px;
+  display: grid; place-items: center;
+  color: var(--gold-d);
+  /* Placed on the circle by angle, then counter-rotated so each diya stays
+     upright rather than tipping with its position. */
+  transform: rotate(var(--deg)) translate(calc(clamp(190px, 46vw, 250px) / 2 - 14px)) rotate(calc(-1 * var(--deg)));
+  transition: color 0.5s ease, filter 0.5s ease, scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* The glyph is a shallow bowl: unlit, seven of them read as scattered dashes
+   rather than lamps. A wick above each one gives it a top, and lighting it is
+   then unmistakable. */
+.sp-diya::after {
+  content: ''; position: absolute; bottom: 58%; left: 50%; translate: -50% 0;
+  width: 4px; height: 7px;
+  border-radius: 50% 50% 42% 42% / 66% 66% 34% 34%;
+  background: var(--gold-d);
+  transition: background 0.5s ease, box-shadow 0.5s ease, scale 0.5s ease;
+}
+.sp-diya[data-on='true'] {
+  color: var(--gold-l);
+  scale: 1.12;
+}
+.sp-diya[data-on='true']::after {
+  background: linear-gradient(to top, #ffb347, rgb(255 236 190 / 0.95));
+  box-shadow: 0 0 12px 2px rgb(255 179 71 / 0.75);
+  scale: 1.25;
+}
+
+/* Three tongues of flame, breathing at different rates. */
+.sp-agni__flame {
+  position: relative; width: 54%; aspect-ratio: 1;
+  display: grid; place-items: end center;
+}
+.sp-agni__flame span {
+  position: absolute; bottom: 22%;
+  width: 22%; height: 44%;
+  background: linear-gradient(to top, var(--gold) 0%, #ffb347 45%, rgb(255 236 190 / 0.9) 100%);
+  border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
+  filter: blur(0.4px);
+  opacity: 0.55;
+  animation: sp-flicker 2.4s ease-in-out infinite;
+}
+.sp-agni__flame span:nth-child(1) { translate: -46% 0; height: 34%; animation-delay: -0.7s; }
+.sp-agni__flame span:nth-child(2) { height: 52%; }
+.sp-agni__flame span:nth-child(3) { translate: 46% 0; height: 30%; animation-delay: -1.4s; }
+
+.sp-gate[data-lit='true'] .sp-agni__flame span { opacity: 1; }
+
+@keyframes sp-flicker {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  50%      { transform: scaleY(1.16) scaleX(0.94); }
+}
+
+/* A ring of light that grows as the rounds are walked. */
+.sp-agni::after {
+  content: ''; position: absolute; inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 179 71 / 0.26), transparent 68%);
+  opacity: calc(var(--round, 0) / 7);
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.sp-agni[data-round='1']::after { --round: 1; }
+.sp-agni[data-round='2']::after { --round: 2; }
+.sp-agni[data-round='3']::after { --round: 3; }
+.sp-agni[data-round='4']::after { --round: 4; }
+.sp-agni[data-round='5']::after { --round: 5; }
+.sp-agni[data-round='6']::after { --round: 6; }
+.sp-agni[data-round='7']::after { --round: 7; }
+
+.sp-gate[data-lit='true'] .sp-agni:hover { scale: 1.03; }
+.sp-agni { transition: scale 0.4s ease; }
+
+.sp-prompt {
+  font-size: 0.72rem; letter-spacing: 0.26em; text-transform: uppercase;
+  color: var(--dim); margin: 1.1rem 0 0; min-height: 1.6em;
+}
+.sp-gate[data-lit='true'] .sp-prompt { color: var(--gold-l); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-agni__flame span { animation: none; }
+}
+
+/* ------------------------------------------------------------ sections --- */
+.sp-section { position: relative; padding-block: clamp(3.5rem, 10vw, 6.5rem); }
+.sp-section--tight { padding-block: clamp(2rem, 5vw, 3rem); }
+
+.sp-wrap { width: min(1120px, 90vw); margin-inline: auto; text-align: center; }
+.sp-wrap--tight { width: min(680px, 90vw); margin-inline: auto; text-align: center; }
+
+.sp-eyebrow {
+  font-size: 0.68rem; letter-spacing: 0.34em; text-transform: uppercase;
+  color: var(--gold); margin: 0;
+}
+.sp-eyebrow--dark { color: #a8763a; }
+
+.sp-title {
+  font-family: var(--font-display-sp), var(--font-indic, serif), serif;
+  font-size: clamp(1.7rem, 4.6vw, 2.9rem);
+  font-weight: 400; line-height: 1.2;
+  color: var(--gold-p); margin: 0.7rem 0 0;
+}
+
+.sp-head { display: grid; justify-items: center; margin-bottom: clamp(2rem, 5vw, 3.2rem); }
+
+/* The painted lotus rule, used wherever a section needs closing off. */
+.sp-divider {
+  display: block; width: min(240px, 60vw); aspect-ratio: 700 / 129;
+  margin-top: 1rem;
+  background: url('/photos/saat-phere/divider.webp') center / contain no-repeat;
+  opacity: 0.9;
+}
+.sp-rule {
+  display: block; width: min(200px, 52vw); aspect-ratio: 700 / 129;
+  background: url('/photos/saat-phere/divider.webp') center / contain no-repeat;
+  margin: 0.6rem auto;
+}
+
+/* ---------------------------------------------------------------- hero --- */
+.sp-hero {
+  isolation: isolate;
+  padding-top: clamp(4rem, 14vw, 9rem);
+}
+.sp-hero::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; z-index: -1;
+  aspect-ratio: 1376 / 768;
+  background:
+    linear-gradient(to bottom, rgb(36 7 17 / 0.30) 0%, rgb(36 7 17 / 0.55) 55%, var(--bg) 100%),
+    url('/photos/saat-phere/hero.webp') top center / 100% 100% no-repeat;
+}
+@media (max-width: 720px) {
+  .sp-hero::before {
+    aspect-ratio: 476 / 768;
+    background-image:
+      linear-gradient(to bottom, rgb(36 7 17 / 0.34) 0%, rgb(36 7 17 / 0.60) 55%, var(--bg) 100%),
+      url('/photos/saat-phere/hero-portrait.webp');
+  }
+}
+
+.sp-names {
+  font-family: var(--font-display-sp), var(--font-indic, serif), serif;
+  font-size: clamp(2.6rem, 10vw, 5.4rem);
+  line-height: 1.02; margin: 0.6rem 0 0;
+  color: var(--gold-p);
+  text-shadow: 0 2px 30px rgb(20 3 8 / 0.55);
+}
+.sp-amp {
+  display: block;
+  font-family: var(--font-script-sp), var(--font-indic, serif), serif;
+  font-style: italic; font-size: 0.34em; color: var(--gold-l); line-height: 1.7;
+}
+
+.sp-when { display: grid; justify-items: center; gap: 0.6rem; margin-top: 0.4rem; }
+.sp-where { margin: 0; font-size: 0.95rem; color: var(--dim); }
+
+.sp-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin-top: 1.8rem; }
+.sp-btn {
+  display: inline-block; padding: 0.8rem 1.9rem;
+  font-size: 0.74rem; letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--bg); text-decoration: none;
+  background: linear-gradient(160deg, var(--gold-l), var(--gold));
+  border-radius: 999px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.sp-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgb(201 162 39 / 0.3); }
+.sp-btn--ghost {
+  background: none; color: var(--gold-p);
+  box-shadow: inset 0 0 0 1px var(--line-s);
+}
+.sp-btn--ghost:hover { box-shadow: inset 0 0 0 1px var(--gold-l); }
+
+/* The scratch foil over the date. */
+.sp-scratch { display: inline-block; }
+.sp-scratch__content {
+  font-family: var(--font-display-sp), var(--font-indic, serif), serif;
+  font-size: clamp(1.05rem, 2.6vw, 1.5rem); color: var(--gold-p);
+  padding: 0.5rem 1.4rem;
+}
+
+/* --------------------------------------------------------------- night --- */
+.sp-night { isolation: isolate; }
+.sp-night::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(to bottom, var(--bg), rgb(20 32 26 / 0.55) 22%, rgb(20 32 26 / 0.55) 78%, var(--bg)),
+    url('/photos/saat-phere/night.webp') center / cover no-repeat;
+}
+
+.sp-count { display: flex; flex-wrap: wrap; gap: clamp(0.6rem, 2.4vw, 1.4rem); justify-content: center; margin-top: 1.8rem; }
+.sp-count__unit {
+  min-width: clamp(72px, 18vw, 104px);
+  padding: 1rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgb(36 7 17 / 0.5);
+  backdrop-filter: blur(2px);
+}
+.sp-count__n {
+  display: block;
+  font-family: var(--font-display-sp), var(--font-indic, serif), serif;
+  font-size: clamp(1.7rem, 5vw, 2.6rem); color: var(--gold-p); line-height: 1;
+}
+.sp-count__l {
+  display: block; margin-top: 0.45rem;
+  font-size: 0.6rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--dim);
+}
+.sp-count__done {
+  font-family: var(--font-script-sp), var(--font-indic, serif), serif;
+  font-style: italic; font-size: clamp(1.2rem, 3.4vw, 1.8rem); color: var(--gold-l);
+}
+
+/* ----------------------------------------------------------- ceremonies --- */
+.sp-events { isolation: isolate; }
+.sp-events::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(to bottom, var(--bg), rgb(36 7 17 / 0.62) 18%, rgb(36 7 17 / 0.62) 82%, var(--bg)),
+    url('/photos/saat-phere/field.webp') center / cover no-repeat;
+}
+
+.sp-cards {
+  display: grid; gap: clamp(1rem, 2.4vw, 1.6rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr));
+}
+/* Each ceremony sits on the painted mehrab plaque. */
+.sp-card {
+  position: relative;
+  aspect-ratio: 700 / 996;
+  display: grid; align-content: center; justify-items: center; gap: 0.4rem;
+  padding: 14% 13%;
+  background: url('/photos/saat-phere/card.webp') center / 100% 100% no-repeat;
+  text-align: center;
+}
+.sp-card__icon {
+  display: grid; place-items: center;
+  width: 34px; height: 34px; color: var(--gold-l);
+}
+.sp-card__name {
+  font-family: var(--font-display-sp), var(--font-indic, serif), serif;
+  font-size: clamp(1rem, 2.4cqw, 1.35rem); font-weight: 400;
+  color: var(--gold-p); margin: 0.2rem 0 0;
+}
+.sp-card__when { margin: 0.2rem 0 0; font-size: 0.78rem; color: var(--gold-l); letter-spacing: 0.06em; }
+.sp-card__venue { margin: 0.15rem 0 0; font-size: 0.74rem; color: var(--dim); }
+.sp-card__desc {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-script-sp), var(--font-indic, serif), serif;
+  font-style: italic; font-size: 0.92rem; line-height: 1.5; color: var(--dim);
+}
+.sp-card__map {
+  margin-top: 0.6rem;
+  font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold-l); text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2px;
+}
+.sp-card__map:hover { color: var(--gold-p); border-color: var(--gold-l); }
+
+/* --------------------------------------------------------------- story --- */
+.sp-story { isolation: isolate; }
+.sp-story::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(to bottom, var(--bg), rgb(36 7 17 / 0.5) 20%, rgb(36 7 17 / 0.5) 80%, var(--bg)),
+    url('/photos/saat-phere/bloom.webp') center / cover no-repeat;
+}
+
+/* The cream patra. Its own aspect ratio, so the text sits inside the painted
+   border rather than over it. */
+.sp-scroll {
+  width: min(520px, 88vw);
+  margin-inline: auto;
+  aspect-ratio: 900 / 1393;
+  background: url('/photos/saat-phere/scroll.webp') center / 100% 100% no-repeat;
+  display: grid; place-items: center;
+  container-type: inline-size;
+  filter: drop-shadow(0 18px 40px rgb(20 3 8 / 0.5));
+}
+.sp-scroll__inner {
+  /* Measured off the artwork: the cream writing field runs 22%-78% of the
+     scroll, so the text sits inside that with a little margin rather than
+     overhanging the painted floral border. */
+  width: 54%;
+  display: grid; justify-items: center; gap: 0.5cqw;
+  text-align: center;
+  color: var(--cream-ink);
+}
+.sp-scroll__title {
+  font-family: var(--font-display-sp), var(--font-indic, serif), serif;
+  font-size: clamp(0.95rem, 4.4cqw, 1.7rem); font-weight: 400;
+  color: #6b2f2a; margin: 0.3rem 0 0.6rem;
+}
+.sp-scroll__text {
+  font-family: var(--font-script-sp), var(--font-indic, serif), serif;
+  font-style: italic;
+  font-size: clamp(0.62rem, 2.5cqw, 1.02rem);
+  line-height: 1.66; margin: 0;
+  text-wrap: pretty;
+}
+.sp-scroll__hash {
+  margin: 0.9cqw 0 0;
+  font-size: clamp(0.55rem, 2cqw, 0.8rem);
+  letter-spacing: 0.14em; color: #a8763a;
+}
+
+/* ---------------------------------------------------------------- lake --- */
+/* The palace across the water, full-bleed, as a breath between sections. */
+.sp-lake {
+  width: 100vw; margin-inline: calc(50% - 50vw);
+  aspect-ratio: 2000 / 377;
+  background: url('/photos/saat-phere/lake.webp') center / cover no-repeat;
+  border-block: 1px solid var(--line);
+}
+
+/* ------------------------------------------------------------- gallery --- */
+.sp-gallery {
+  display: grid; gap: clamp(0.7rem, 1.8vw, 1.1rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+.sp-shot { margin: 0; }
+.sp-shot img, .sp-shot__blank {
+  display: block; width: 100%; aspect-ratio: 4 / 5;
+  object-fit: cover; border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.sp-shot__blank {
+  display: grid; place-items: center;
+  background: var(--wine); color: var(--gold-d);
+}
+.sp-shot figcaption {
+  margin-top: 0.55rem;
+  font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim);
+}
+
+/* ------------------------------------------------------------ essentials --- */
+.sp-notes { isolation: isolate; }
+.sp-notes::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(to bottom, var(--bg), rgb(36 7 17 / 0.6) 18%, rgb(36 7 17 / 0.6) 82%, var(--bg)),
+    url('/photos/saat-phere/field.webp') center / cover no-repeat;
+}
+.sp-notes__grid {
+  display: grid; gap: clamp(0.8rem, 2vw, 1.2rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.sp-note {
+  padding: 1.5rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgb(36 7 17 / 0.55);
+  text-align: center;
+}
+.sp-note__icon { display: grid; place-items: center; width: 30px; height: 30px; margin: 0 auto 0.7rem; color: var(--gold-l); }
+.sp-note h3 {
+  font-family: var(--font-display-sp), var(--font-indic, serif), serif;
+  font-size: 1.02rem; font-weight: 400; color: var(--gold-p); margin: 0 0 0.4rem;
+}
+.sp-note p { margin: 0; font-size: 0.88rem; line-height: 1.6; color: var(--dim); }
+
+/* ---------------------------------------------------------------- rsvp --- */
+.sp-rsvp-sec { isolation: isolate; }
+.sp-rsvp-sec::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(to bottom, var(--bg), rgb(36 7 17 / 0.58) 20%, rgb(36 7 17 / 0.58) 80%, var(--bg)),
+    url('/photos/saat-phere/bloom.webp') center / cover no-repeat;
+}
+
+/* The form sits on its own panel. Loose fields floating on a painted garden
+   read as debris; a card gives them an edge to belong to, and gives the
+   inputs a consistent ground to be legible against. */
+.sp-rsvp {
+  display: grid; gap: 1.4rem;
+  padding: clamp(1.5rem, 4vw, 2.6rem);
+  text-align: left;
+  background: rgb(30 6 14 / 0.72);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 24px 60px rgb(16 2 7 / 0.45), inset 0 0 0 1px rgb(201 162 39 / 0.08);
+  backdrop-filter: blur(3px);
+}
+
+.sp-rsvp__grid {
+  display: grid; gap: 1.1rem;
+  /* Two per row on desktop, so the four fields pair off instead of leaving a
+     ragged third column. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+.sp-rsvp__field { display: grid; gap: 0.45rem; margin: 0; }
+.sp-rsvp__field--wide { grid-column: 1 / -1; }
+
+/* Every label in the form speaks with one voice — the fieldset's own <legend>
+   included, which is a real element rather than a class. */
+.sp-rsvp__field label,
+.sp-rsvp__events legend {
+  font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold); padding: 0;
+}
+
+.sp-rsvp input[type='text'],
+.sp-rsvp input[type='tel'],
+.sp-rsvp select,
+.sp-rsvp textarea {
+  width: 100%; padding: 0.82rem 0.95rem;
+  font: inherit; font-size: 0.95rem; color: var(--ink);
+  background: rgb(20 3 9 / 0.66);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.sp-rsvp input::placeholder, .sp-rsvp textarea::placeholder { color: rgb(248 238 223 / 0.42); }
+
+.sp-rsvp input:hover, .sp-rsvp select:hover, .sp-rsvp textarea:hover { border-color: rgb(201 162 39 / 0.5); }
+.sp-rsvp input:focus-visible,
+.sp-rsvp select:focus-visible,
+.sp-rsvp textarea:focus-visible {
+  outline: none;
+  border-color: var(--gold-l);
+  background: rgb(20 3 9 / 0.85);
+  box-shadow: 0 0 0 3px rgb(201 162 39 / 0.18);
+}
+.sp-rsvp textarea { min-height: 118px; resize: vertical; line-height: 1.6; }
+
+/* A native select on a dark ground draws a light chrome arrow and a white
+   popup. Drawing our own keeps it in the card's livery; color-scheme carries
+   the dark ground into the popup the OS renders. */
+.sp-rsvp select {
+  appearance: none;
+  color-scheme: dark;
+  padding-right: 2.4rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--gold-l) 50%),
+    linear-gradient(135deg, var(--gold-l) 50%, transparent 50%);
+  background-position: right 1.15rem center, right 0.85rem center;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  background-color: rgb(20 3 9 / 0.66);
+  cursor: pointer;
+}
+
+/* ---- the ceremonies ---- */
+.sp-rsvp__events { border: 0; padding: 0; margin: 0; display: grid; gap: 0.7rem; }
+.sp-rsvp__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.sp-rsvp__chip {
+  position: relative;
+  display: inline-flex; align-items: center;
+  padding: 0.58rem 1.1rem;
+  border: 1px solid var(--line); border-radius: 999px;
+  font-size: 0.8rem; color: var(--dim); cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.sp-rsvp__chip input {
+  position: absolute; opacity: 0;
+  width: 0; height: 0; min-height: 0; margin: 0; padding: 0;
+}
+.sp-rsvp__chip:hover { border-color: rgb(201 162 39 / 0.55); color: var(--ink); }
+.sp-rsvp__chip:has(input:checked) {
+  border-color: var(--gold-l); color: var(--gold-p);
+  background: rgb(201 162 39 / 0.14);
+}
+/* A tick appears rather than the chip merely changing colour, so the choice
+   is legible without relying on the gold shift alone. */
+.sp-rsvp__chip:has(input:checked)::before {
+  content: '✓'; margin-right: 0.4rem; font-size: 0.78em; color: var(--gold-l);
+}
+.sp-rsvp__chip:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px rgb(201 162 39 / 0.22);
+}
+
+/* ---- submit and the notes ---- */
+.sp-rsvp__submit {
+  justify-self: center;
+  padding: 0.95rem 2.6rem;
+  font: inherit; font-size: 0.74rem; letter-spacing: 0.26em; text-transform: uppercase;
+  color: #2a0b12; cursor: pointer;
+  background: linear-gradient(160deg, var(--gold-p), var(--gold-l) 45%, var(--gold));
+  border: 0; border-radius: 999px;
+  box-shadow: 0 10px 26px rgb(201 162 39 / 0.22);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.sp-rsvp__submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgb(201 162 39 / 0.32);
+}
+.sp-rsvp__submit:disabled { opacity: 0.55; cursor: default; }
+
+.sp-rsvp__note {
+  justify-self: center; margin: 0;
+  font-size: 0.78rem; color: var(--dim); text-align: center;
+}
+.sp-rsvp__status, .sp-rsvp__error {
+  margin: 0; padding: 0.8rem 1rem;
+  font-size: 0.88rem; border-radius: 3px;
+}
+.sp-rsvp__status {
+  color: var(--gold-p);
+  background: rgb(201 162 39 / 0.12);
+  border: 1px solid var(--line);
+}
+.sp-rsvp__error {
+  color: #ffd2d2;
+  background: rgb(150 30 40 / 0.22);
+  border: 1px solid rgb(220 90 90 / 0.4);
+}
+
+/* -------------------------------------------------------------- footer --- */
+.sp-footer {
+  text-align: center; padding: clamp(3rem, 8vw, 5rem) 1.25rem clamp(2rem, 5vw, 3rem);
+  border-top: 1px solid var(--line);
+}
+.sp-footer__closing {
+  font-family: var(--font-script-sp), var(--font-indic, serif), serif;
+  font-style: italic; font-size: clamp(1.1rem, 3vw, 1.5rem); color: var(--gold-p);
+  line-height: 1.7; margin: 0;
+}
+.sp-footer__date {
+  margin: 1.2rem 0 0;
+  font-size: 0.68rem; letter-spacing: 0.32em; color: var(--gold);
+}
+.sp-footer__credit {
+  margin: 2rem 0 0;
+  font-size: 0.68rem; color: rgb(248 238 223 / 0.62);
+}
+.sp-footer__credit a { color: var(--gold-l); }
+
+/* -------------------------------------------------------------- chrome --- */
+.sp-chrome { --chrome-bg: rgb(36 7 17 / 0.86); --chrome-line: var(--line-s); --chrome-ink: var(--gold-p); }

@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+build/
+
+# Local secrets — never commit
+.env
+.env.*
+!.env.example
+
+# The local JSON database and anything uploaded into the app at runtime
+.localdb/
+public/uploads/
+app/.localdb/
+app/public/uploads/
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.tsbuildinfo

@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <!-- Reference copy of the icon sprite. The same block is inlined at the top of
+       every page so icons also render when opening files directly from disk. -->
+
+  <symbol id="i-lotus" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">
+      <path d="M24 38C12 38 4 32 2 24c10-2 19 5 22 14Z"/>
+      <path d="M24 38c12 0 20-6 22-14-10-2-19 5-22 14Z"/>
+      <path d="M24 38C14 32 10 24 10 14c9 4 14 13 14 24Z"/>
+      <path d="M24 38c10-6 14-14 14-24-9 4-14 13-14 24Z"/>
+      <path d="M24 38c-6-10-6-20 0-30 6 10 6 20 0 30Z"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-peacock" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+      <path d="M24 46V25"/>
+      <ellipse cx="24" cy="16" rx="9.5" ry="12.5"/>
+      <ellipse cx="24" cy="15" rx="5" ry="6.5"/>
+      <circle cx="24" cy="15" r="2.1" fill="currentColor" stroke="none"/>
+      <path d="M14 22l-6 5M34 22l6 5M16 8l-4-4M32 8l4-4M24 2v2"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-diya" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M24 5c3.5 6.5 6.5 9.5 6.5 13.5a6.5 6.5 0 0 1-13 0C17.5 14.5 20.5 11.5 24 5Z"/>
+      <path d="M7 31c1.5 6 8.5 10 17 10s15.5-4 17-10Z"/>
+      <path d="M4 31h40"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-elephant" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 38V25a13 13 0 0 1 13-13h6a13 13 0 0 1 13 13v13"/>
+      <path d="M8 38h5v-6M35 38h5v-6M21 38h6"/>
+      <path d="M34 24c3 2 5 6 5 10s-2 6-5 5-3-5-1-7"/>
+      <circle cx="18" cy="22" r="1.5" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-rings" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="1.3">
+      <circle cx="18" cy="28" r="11"/>
+      <circle cx="30" cy="28" r="11"/>
+      <path d="M24 10l3 5h-6l3-5Z" stroke-linejoin="round"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-orn" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">
+      <path d="M24 8c5 8 9 12 9 16s-4 8-9 16c-5-8-9-12-9-16s4-8 9-16Z"/>
+      <circle cx="24" cy="24" r="3.2"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-mandala" viewBox="0 0 200 200">
+    <g fill="none" stroke="currentColor" stroke-width="1">
+      <circle cx="100" cy="100" r="97"/>
+      <circle cx="100" cy="100" r="90" stroke-dasharray="2 7"/>
+      <circle cx="100" cy="100" r="72"/>
+      <circle cx="100" cy="100" r="54" stroke-dasharray="5 6"/>
+      <circle cx="100" cy="100" r="32"/>
+      <circle cx="100" cy="100" r="15"/>
+      <ellipse cx="100" cy="48" rx="12" ry="32"/>
+      <ellipse cx="100" cy="48" rx="12" ry="32" transform="rotate(30 100 100)"/>
+      <ellipse cx="100" cy="48" rx="12" ry="32" transform="rotate(60 100 100)"/>
+      <ellipse cx="100" cy="48" rx="12" ry="32" transform="rotate(90 100 100)"/>
+      <ellipse cx="100" cy="48" rx="12" ry="32" transform="rotate(120 100 100)"/>
+      <ellipse cx="100" cy="48" rx="12" ry="32" transform="rotate(150 100 100)"/>
+      <ellipse cx="100" cy="48" rx="12" ry="32" transform="rotate(180 100 100)"/>
+      <ellipse cx="100" cy="48" rx="12" ry="32" transform="rotate(210 100 100)"/>
+      <ellipse cx="100" cy="48" rx="12" ry="32" transform="rotate(240 100 100)"/>
+      <ellipse cx="100" cy="48" rx="12" ry="32" transform="rotate(270 100 100)"/>
+      <ellipse cx="100" cy="48" rx="12" ry="32" transform="rotate(300 100 100)"/>
+      <ellipse cx="100" cy="48" rx="12" ry="32" transform="rotate(330 100 100)"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <path d="M4 12.5l5.5 5.5L20 6" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-star" viewBox="0 0 24 24">
+    <path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9L12 2.5Z"
+          fill="currentColor"/>
+  </symbol>
+
+  <symbol id="i-calendar" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <rect x="3" y="5" width="18" height="16" rx="2.5"/>
+      <path d="M3 10h18M8 3v4M16 3v4"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-map" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M12 22s7.5-6.4 7.5-12A7.5 7.5 0 0 0 4.5 10c0 5.6 7.5 12 7.5 12Z"/>
+      <circle cx="12" cy="9.8" r="2.8"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-camera" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.3-2h6.8l1.3 2h1.8A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5Z"/>
+      <circle cx="12" cy="13" r="3.6"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-rsvp" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+      <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
+      <path d="M3 7.5l9 5.5 9-5.5"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-clock" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v5.4l3.4 2"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-globe" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M3 12h18M12 3c2.6 2.7 3.9 6 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-6-3.9-9S9.4 5.7 12 3Z"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-leaf" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 20c0-8 5-14 16-15 1 11-5 16-13 16H4Z"/>
+      <path d="M4 20C8 15 12 12 17 10"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-phone" viewBox="0 0 24 24">
+    <path d="M6.6 3h-2A1.6 1.6 0 0 0 3 4.7C3 13.1 10.9 21 19.3 21a1.6 1.6 0 0 0 1.7-1.6v-2a1.3 1.3 0 0 0-1-1.3l-3-.7a1.3 1.3 0 0 0-1.3.5l-1 1.3a14 14 0 0 1-6-6l1.3-1a1.3 1.3 0 0 0 .5-1.3l-.7-3A1.3 1.3 0 0 0 6.6 3Z"
+          fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-mail" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+      <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/>
+      <path d="M3 7l9 6 9-6"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-whatsapp" viewBox="0 0 24 24">
+    <path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.6 14.1c-.2.7-1.3 1.3-1.9 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.2-.2-1.2-1.6-1.2-3s.7-2.1 1-2.4c.2-.3.5-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.9-1c.2-.2.4-.2.6-.1l2 .9c.2.1.4.2.4.3.1.1.1.6-.1 1.1Z"
+          fill="currentColor"/>
+  </symbol>
+
+  <symbol id="i-instagram" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6">
+      <rect x="3" y="3" width="18" height="18" rx="5"/>
+      <circle cx="12" cy="12" r="4"/>
+      <circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-facebook" viewBox="0 0 24 24">
+    <path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.6c-.3 0-1.2-.1-2.3-.1-2.4 0-4 1.4-4 4.1v1.9H8V12h2.7v9h3.1v-9h2.7l.4-3.5H14Z"
+          fill="currentColor"/>
+  </symbol>
+
+  <symbol id="i-youtube" viewBox="0 0 24 24">
+    <path d="M22.5 7.6a2.8 2.8 0 0 0-2-2C18.8 5.2 12 5.2 12 5.2s-6.8 0-8.5.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1.2 12a29 29 0 0 0 .4 4.4 2.8 2.8 0 0 0 2 2c1.7.4 8.5.4 8.5.4s6.8 0 8.5-.4a2.8 2.8 0 0 0 2-2 29 29 0 0 0 .4-4.4 29 29 0 0 0-.5-4.4ZM9.8 15.2V8.8L15.4 12l-5.6 3.2Z"
+          fill="currentColor"/>
+  </symbol>
+</svg>

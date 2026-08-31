@@ -1,0 +1,280 @@
+/* ==========================================================================
+   Emerald Nikah — geometry and quiet
+   Signature: an eight-point star dissolves, every section sits inside a
+   pointed mehrab arch, and the page opens with an invocation rather than a
+   countdown. The most restrained of the ornate designs.
+   ========================================================================== */
+
+.en {
+  --bg: #05201a;
+  --bg-2: #031712;
+  --panel: #0a2c24;
+  --gold: #c8a15a;
+  --gold-l: #e8d09a;
+  --gold-d: #8a6a24;
+  --ink: #dff3e7;
+  --dim: rgb(223 243 231 / 0.62);
+  --line: rgb(200 161 90 / 0.26);
+  --line-s: rgb(200 161 90 / 0.55);
+
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body-en), var(--font-indic, sans-serif), sans-serif;
+}
+
+/* a faint eight-point tile across the whole page */
+.en::before {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  opacity: 0.05;
+  background-image:
+    repeating-linear-gradient(45deg, var(--gold) 0 1px, transparent 1px 30px),
+    repeating-linear-gradient(-45deg, var(--gold) 0 1px, transparent 1px 30px);
+}
+.en > * { position: relative; z-index: 1; }
+
+/* ---------------- Gate: the star dissolves ---------------- */
+.en-gate {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: center; overflow: hidden;
+  background: linear-gradient(178deg, var(--panel), var(--bg-2));
+  transition: opacity 1s ease 0.5s, visibility 0s linear 1.5s;
+}
+.en-gate[data-open='true'] { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.en-star {
+  position: relative;
+  width: min(70vw, 300px); aspect-ratio: 1;
+  display: grid; place-items: center;
+  background: none; border: 0; padding: 0; cursor: pointer;
+}
+.en-star__layer {
+  position: absolute; inset: 0;
+  border: 1px solid var(--gold);
+  transition: transform 1.2s cubic-bezier(0.6, 0, 0.2, 1), opacity 0.9s ease;
+}
+.en-star__layer:nth-child(1) { rotate: 0deg; }
+.en-star__layer:nth-child(2) { rotate: 45deg; }
+.en-star__layer:nth-child(3) { inset: 12%; rotate: 22.5deg; opacity: 0.6; }
+.en-star__layer:nth-child(4) { inset: 12%; rotate: 67.5deg; opacity: 0.6; }
+.en-gate[data-open='true'] .en-star__layer { transform: scale(2.4) rotate(90deg); opacity: 0; }
+.en-star:hover .en-star__layer:nth-child(1) { rotate: 6deg; }
+.en-star:hover .en-star__layer:nth-child(2) { rotate: 51deg; }
+
+.en-star__core {
+  position: relative; z-index: 2;
+  display: grid; gap: 0.9rem; justify-items: center; text-align: center;
+  padding: 1.5rem;
+  transition: opacity 0.6s ease, transform 0.9s ease;
+}
+.en-gate[data-open='true'] .en-star__core { opacity: 0; transform: scale(1.15); }
+.en-star__bismillah {
+  font-family: var(--font-arabic-en), var(--font-indic, serif), serif;
+  font-size: clamp(1.1rem, 4vw, 1.5rem); color: var(--gold-l); direction: rtl;
+}
+.en-star__names {
+  font-family: var(--font-display-en), var(--font-indic, serif), serif;
+  font-size: clamp(1.5rem, 5.5vw, 2.2rem); line-height: 1.25; color: var(--ink);
+}
+.en-star__hint { font-size: 0.62rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); }
+
+/* ---------------- Mehrab arches ---------------- */
+.en-wrap { width: min(100% - 2.5rem, 880px); margin-inline: auto; }
+.en-wrap--tight { width: min(100% - 2.5rem, 640px); margin-inline: auto; }
+.en-section { padding-block: clamp(3.5rem, 9vw, 6rem); }
+
+/* the shape that gives this design its character */
+.en-arch {
+  border: 1px solid var(--line);
+  border-radius: 50% 50% 6px 6px / 22% 22% 6px 6px;
+  padding: clamp(2.5rem, 7vw, 4.5rem) clamp(1.5rem, 4vw, 2.75rem) clamp(2rem, 5vw, 3rem);
+  position: relative;
+  background: linear-gradient(178deg, rgb(200 161 90 / 0.05), transparent 60%);
+}
+.en-arch::before {
+  content: ''; position: absolute; inset: 8px;
+  border: 1px solid rgb(200 161 90 / 0.14);
+  border-radius: inherit; pointer-events: none;
+}
+
+.en-head { text-align: center; display: grid; gap: 0.8rem; justify-items: center; margin-bottom: 2rem; }
+.en-eyebrow { font-size: 0.62rem; letter-spacing: 0.34em; text-transform: uppercase; color: var(--gold); }
+.en-title {
+  font-family: var(--font-display-en), var(--font-indic, serif), serif;
+  font-size: clamp(1.5rem, 4.4vw, 2.3rem); font-weight: 400; color: var(--gold-l);
+}
+
+/* Invocation opens the page, in place of a hero countdown */
+.en-invocation { text-align: center; padding-block: clamp(3.5rem, 10vw, 6rem) clamp(2rem, 5vw, 3rem); }
+.en-invocation__arabic {
+  font-family: var(--font-arabic-en), var(--font-indic, serif), serif;
+  font-size: clamp(1.4rem, 5.5vw, 2.2rem); color: var(--gold-l); direction: rtl; line-height: 1.9;
+}
+.en-invocation__note { color: var(--dim); font-size: 0.86rem; margin-top: 0.8rem; font-style: italic; }
+
+.en-hero { text-align: center; }
+.en-hero__label { font-size: 0.62rem; letter-spacing: 0.34em; text-transform: uppercase; color: var(--gold); }
+.en-hero__names {
+  font-family: var(--font-display-en), var(--font-indic, serif), serif;
+  font-size: clamp(2.2rem, 8vw, 4rem); line-height: 1.1; margin-block: 1rem; color: var(--ink);
+}
+.en-hero__amp { display: block; font-size: 0.38em; color: var(--gold); margin-block: 0.15em; }
+.en-hero__meta { color: var(--dim); font-size: 0.98rem; line-height: 1.9; }
+.en-hero__meta strong { display: block; color: var(--ink); font-family: var(--font-display-en), var(--font-indic, serif), serif; font-size: 1.2rem; font-weight: 400; }
+.en-hero__actions { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin-top: 1.8rem; }
+
+.en-btn {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  padding: 0.8em 1.9em; border: 1px solid var(--gold); border-radius: 999px;
+  background: transparent; color: var(--gold-l);
+  font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+  transition: background 0.35s ease, color 0.35s ease;
+}
+.en-btn:hover { background: var(--gold); color: #16281f; }
+.en-btn--solid { background: var(--gold); color: #16281f; }
+.en-btn--sm { padding: 0.55em 1.2em; font-size: 0.6rem; }
+
+/* Countdown as a quiet inline row */
+.en-count { display: flex; justify-content: center; gap: clamp(1rem, 5vw, 2.6rem); flex-wrap: wrap; margin-top: 2rem; }
+.en-count__unit { text-align: center; }
+.en-count__n { display: block; font-family: var(--font-display-en), var(--font-indic, serif), serif; font-size: clamp(1.4rem, 4.5vw, 2rem); color: var(--gold-l); font-variant-numeric: tabular-nums; }
+.en-count__l { font-size: 0.52rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); }
+.en-count__done { font-family: var(--font-display-en), var(--font-indic, serif), serif; font-style: italic; font-size: 1.3rem; color: var(--gold-l); }
+
+/* Ceremonies as arched panels */
+.en-events { display: grid; gap: 1.5rem; }
+@media (min-width: 780px) { .en-events { grid-template-columns: repeat(3, 1fr); } }
+.en-event {
+  border: 1px solid var(--line);
+  border-radius: 50% 50% 6px 6px / 30% 30% 6px 6px;
+  padding: 2.4rem 1.4rem 1.6rem;
+  text-align: center; display: grid; gap: 0.6rem; justify-items: center;
+  background: linear-gradient(178deg, rgb(200 161 90 / 0.06), transparent 70%);
+  transition: border-color 0.4s ease, transform 0.4s ease;
+}
+.en-event:hover { border-color: var(--line-s); transform: translateY(-4px); }
+.en-event__icon { color: var(--gold); }
+.en-event__icon svg { width: 26px; height: 26px; }
+.en-event__name { font-family: var(--font-display-en), var(--font-indic, serif), serif; font-size: 1.3rem; color: var(--gold-l); }
+.en-event__when { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+.en-event__desc { color: var(--dim); font-size: 0.88rem; line-height: 1.7; }
+.en-event__where { display: flex; gap: 0.4em; align-items: center; font-size: 0.8rem; }
+.en-event__where svg { width: 14px; height: 14px; color: var(--gold); flex: none; }
+
+/* Hosts */
+.en-hosts { display: grid; gap: 1.5rem; grid-template-columns: 1fr 1fr; text-align: center; }
+@media (max-width: 640px) { .en-hosts { grid-template-columns: 1fr; } }
+.en-host__side { font-size: 0.6rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
+.en-host__names { font-family: var(--font-display-en), var(--font-indic, serif), serif; font-size: 1.2rem; margin-top: 0.5rem; }
+
+/* Story */
+.en-story { text-align: center; }
+.en-story p { font-family: var(--font-display-en), var(--font-indic, serif), serif; font-size: clamp(1.1rem, 3vw, 1.4rem); line-height: 1.85; max-width: 56ch; margin-inline: auto; color: var(--ink); }
+.en-story__tag { margin-top: 1.5rem; font-size: 0.66rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
+
+/* Gallery — arch-topped, deliberately few */
+.en-gallery { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.en-frame {
+  position: relative; overflow: hidden; aspect-ratio: 3 / 4;
+  border: 1px solid var(--line);
+  border-radius: 50% 50% 4px 4px / 26% 26% 4px 4px;
+  background: linear-gradient(160deg, var(--panel), var(--bg-2));
+  display: grid; place-items: center;
+}
+.en-frame img { width: 100%; height: 100%; object-fit: cover; }
+.en-frame__ph { display: grid; justify-items: center; gap: 0.4rem; color: var(--gold); opacity: 0.5; }
+.en-frame__ph svg { width: 22px; height: 22px; }
+.en-frame__ph span { font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase; }
+.en-frame__cap {
+  position: absolute; inset: auto 0 0; padding: 1.2rem 0.7rem 0.6rem;
+  font-size: 0.74rem; text-align: center; color: var(--gold-l);
+  background: linear-gradient(180deg, transparent, rgb(3 20 16 / 0.9));
+}
+
+/* Notes */
+.en-notes { display: grid; gap: 1.4rem; }
+.en-note { display: grid; grid-template-columns: 30px 1fr; gap: 1rem; align-items: start; }
+.en-note__icon { color: var(--gold); }
+.en-note__icon svg { width: 20px; height: 20px; }
+.en-note h3 { font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); font-weight: 500; margin-bottom: 0.3rem; }
+.en-note p { color: var(--dim); font-size: 0.88rem; line-height: 1.75; }
+
+/* RSVP */
+.en-rsvp { display: grid; gap: 1.3rem; }
+.en-rsvp__grid { display: grid; gap: 1.3rem 1.1rem; grid-template-columns: 1fr 1fr; }
+@media (max-width: 620px) { .en-rsvp__grid { grid-template-columns: 1fr; } }
+.en-rsvp__field { display: grid; gap: 0.4rem; }
+.en-rsvp__field label, .en-rsvp legend { font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+.en-rsvp input, .en-rsvp select, .en-rsvp textarea {
+  min-height: 50px; padding: 0.8em 1em;
+  background: rgb(3 23 18 / 0.7); border: 1px solid var(--line); border-radius: 999px; color: var(--ink);
+  transition: border-color 0.3s ease;
+}
+.en-rsvp textarea { border-radius: 18px; min-height: 108px; }
+.en-rsvp select {
+  padding-right: 2.6em;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='8' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23C8A15A' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 1.1em center;
+}
+.en-rsvp input::placeholder, .en-rsvp textarea::placeholder { color: rgb(223 243 231 / 0.32); }
+.en-rsvp input:focus, .en-rsvp select:focus, .en-rsvp textarea:focus { outline: none; border-color: var(--gold); }
+.en-rsvp option { background: var(--panel); }
+.en-rsvp__events { display: grid; gap: 0.6rem; }
+.en-rsvp__chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.en-rsvp__chip { font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.en-rsvp__chip input { position: absolute; opacity: 0; width: 0; height: 0; min-height: 0; }
+.en-rsvp__chip span {
+  display: inline-block; min-height: 38px; padding: 0.7em 1.15em; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--dim); cursor: pointer; transition: all 0.3s ease;
+}
+.en-rsvp__chip input:checked + span { background: var(--gold); border-color: var(--gold); color: #16281f; }
+.en-rsvp__submit {
+  justify-self: center; padding: 0.9em 2.6em; border-radius: 999px;
+  border: 1px solid var(--gold); background: var(--gold); color: #16281f;
+  font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+  transition: background 0.3s ease;
+}
+.en-rsvp__submit:hover { background: var(--gold-l); }
+.en-rsvp__submit:disabled { opacity: 0.6; }
+.en-rsvp__note { text-align: center; font-size: 0.66rem; color: var(--dim); }
+.en-rsvp__status, .en-rsvp__error { padding: 1rem; border-radius: 18px; text-align: center; font-size: 1rem; }
+.en-rsvp__status { background: rgb(200 161 90 / 0.12); border: 1px solid var(--line-s); color: var(--gold-l); }
+.en-rsvp__error { background: rgb(180 60 60 / 0.14); border: 1px solid rgb(220 110 110 / 0.4); color: #ffd6d6; }
+
+/* Footer */
+.en-footer { text-align: center; padding-block: clamp(3rem, 8vw, 5rem); }
+.en-footer__msg { font-family: var(--font-display-en), var(--font-indic, serif), serif; font-size: clamp(1.3rem, 4.4vw, 2rem); color: var(--gold-l); }
+.en-footer__sub { color: var(--dim); margin-top: 0.8rem; font-size: 0.9rem; }
+.en-footer__date { margin-top: 1.4rem; font-size: 0.66rem; letter-spacing: 0.3em; color: var(--gold); }
+.en-footer__by { margin-top: 2.4rem; font-size: 0.66rem; color: var(--dim); }
+.en-footer__by a { color: var(--gold); }
+
+/* Chrome */
+.en-chrome {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50;
+  display: grid; gap: 9px; opacity: 0; visibility: hidden;
+  transition: opacity 0.6s ease 1s, visibility 0s linear 1s;
+}
+.en-chrome[data-open='true'] { opacity: 1; visibility: visible; }
+.en-chrome__btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--panel); border: 1px solid var(--line-s); color: var(--gold-l);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.en-chrome__btn:hover { background: var(--gold); color: #16281f; }
+.en-chrome__btn svg { width: 18px; height: 18px; }
+
+/* ---------------- Traditional ornament ---------------- */
+/* Pierced jaali behind the arched panels, as light through carved stone. */
+.en-jaali {
+  position: absolute; inset: 0; z-index: 0;
+  width: 100%; height: 100%;
+  color: var(--gold); opacity: 0.09;
+  border-radius: inherit; pointer-events: none;
+  overflow: hidden;
+}
+.en-arch { position: relative; overflow: hidden; }
+.en-arch > *:not(.en-jaali) { position: relative; z-index: 1; }
+
+/* Scratch card over the date */
+.en-scratch { border: 1px solid var(--line-s); background: rgb(200 161 90 / 0.1); border-radius: 999px; }
