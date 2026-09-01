@@ -12,7 +12,8 @@
     "seed:sql": "node --experimental-strip-types scripts/gen-seed.ts",
     "gen:audio": "node scripts/gen-audio.mjs",
     "gen:images": "node scripts/gen-images.mjs",
-    "import:music": "node scripts/import-music.mjs"
+    "import:music": "node scripts/import-music.mjs",
+    "set:password": "node scripts/set-local-password.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.5",
