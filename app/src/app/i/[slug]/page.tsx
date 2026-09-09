@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: 'A private invitation',
       description: 'This invitation is protected by a passcode.',
       robots: { index: false },
+      manifest: `/api/manifest?invite=${encodeURIComponent(slug)}`,
     };
   }
 
@@ -42,6 +43,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: { card: 'summary_large_image', title, description, images: [`${SITE_URL}/api/og?invite=${slug}`] },
     robots: { index: false }, // a family invitation, not a public page
+    // Installing this puts the couple's card on the home screen, scoped to
+    // their own invitation — not our marketing app.
+    manifest: `/api/manifest?invite=${encodeURIComponent(slug)}`,
   };
 }
 

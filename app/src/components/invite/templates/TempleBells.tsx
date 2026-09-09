@@ -14,6 +14,7 @@ import { GuestExtras } from '../shared/GuestExtras';
 import { WishesWall } from '../shared/WishesWall';
 import { ScratchReveal } from '../shared/ScratchReveal';
 import { Thoranam, KolamCorner } from '../shared/Ornaments';
+import { Ambient } from '../shared/Ambient';
 import type { TemplateProps } from '../shared/TemplateProps';
 import '@/styles/templates/temple-bells.css';
 import { useT } from '../shared/LangContext';
@@ -70,10 +71,15 @@ export function TempleBells({
       <main aria-hidden={!open || undefined}>
         {previewLabel && <p className="tpl-ribbon">{previewLabel}</p>}
 
+        {/* Jasmine and brass light. */}
+        {open && <Ambient kind="petal" count={14} />}
+
         <Thoranam className="tb-thoranam tb-thoranam--top" />
 
-        {show('countdown') && (
-          <section className="tb-section tb-hero">
+        {/* The countdown guard covers the countdown alone. It used to wrap this
+            whole section, so switching the countdown off took the couple's
+            names, the muhurtham and both buttons down with it. */}
+        <section className="tb-section tb-hero">
             <div className="tb-wrap">
               {content.blessing && <p className="tb-hero__om" data-reveal>{content.blessing}</p>}
               {content.blessingNote && <p className="tb-hero__note" data-reveal>{content.blessingNote}</p>}
@@ -103,18 +109,20 @@ export function TempleBells({
                 </div>
               )}
 
-              <div className="tb-count" data-reveal style={{ ['--delay' as string]: '380ms' }}>
-                {cd.done ? (
-                  <p className="tb-count__done">{t('The hour has come.')}</p>
-                ) : (
-                  ([[t('Days'), cd.d], [t('Hours'), cd.h], [t('Minutes'), cd.m], [t('Seconds'), cd.s]] as const).map(([l, v]) => (
-                    <span className="tb-count__unit" key={l}>
-                      <span className="tb-count__n">{v}</span>
-                      <span className="tb-count__l">{l}</span>
-                    </span>
-                  ))
-                )}
-              </div>
+              {show('countdown') && (
+                <div className="tb-count" data-reveal style={{ ['--delay' as string]: '380ms' }}>
+                  {cd.done ? (
+                    <p className="tb-count__done">{t('The hour has come.')}</p>
+                  ) : (
+                    ([[t('Days'), cd.d], [t('Hours'), cd.h], [t('Minutes'), cd.m], [t('Seconds'), cd.s]] as const).map(([l, v]) => (
+                      <span className="tb-count__unit" key={l}>
+                        <span className="tb-count__n">{v}</span>
+                        <span className="tb-count__l">{l}</span>
+                      </span>
+                    ))
+                  )}
+                </div>
+              )}
 
               <div className="tb-hero__actions" data-reveal style={{ ['--delay' as string]: '450ms' }}>
                 <a className="tb-btn" href="#rsvp">{t('Respond')}</a>
@@ -122,7 +130,6 @@ export function TempleBells({
               </div>
             </div>
           </section>
-        )}
 
         <Thoranam className="tb-thoranam" />
 

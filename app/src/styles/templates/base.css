@@ -286,3 +286,259 @@
   white-space: nowrap;
   border: 0;
 }
+
+
+/* ==========================================================================
+   Motion
+   Shared by every template. Three separate things live here:
+
+     1. reveal variants  — how a block arrives when it scrolls into view
+     2. the ambient layer — petals, lanterns, leaves drifting over the page
+     3. parallax          — background drift, scroll-driven, no JavaScript
+
+   The reduced-motion block at the top of this file already flattens
+   transitions and animations to nothing, and the ambient layer is hidden
+   outright below rather than left frozen mid-drift.
+   ========================================================================== */
+
+/* ---------------- Reveal variants ----------------
+   [data-reveal] alone rises from below. These name a different entrance for
+   blocks where "up" is wrong — a side panel that should slide in from its own
+   edge, a seal that should settle rather than travel. */
+.tpl [data-reveal='left']  { transform: translateX(-34px); }
+.tpl [data-reveal='right'] { transform: translateX(34px); }
+.tpl [data-reveal='scale'] { transform: scale(0.93); }
+.tpl [data-reveal='blur']  { transform: none; filter: blur(9px); }
+.tpl [data-reveal='rise']  { transform: translateY(46px) scale(0.985); }
+.tpl [data-reveal].is-in   { opacity: 1; transform: none; filter: none; }
+
+/* Letter-by-letter is too fussy for a name, but a word-level rise on the
+   couple's names reads as ceremony rather than as a web effect. */
+.tpl [data-reveal='word'] > * {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.5em);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--delay, 0ms) + var(--i, 0) * 90ms);
+}
+.tpl [data-reveal='word'].is-in > * { opacity: 1; transform: none; }
+
+/* ---------------- Ambient drift ----------------
+   One fixed layer per template. It sits above the section artwork and below
+   the gate, so motifs drift across the invitation the way petals would drift
+   across a courtyard — in front of the scene, not behind it.
+
+   Colour comes from the template: set `color` on the layer and every motif
+   follows, the same way the guest strip and wishes wall work. */
+.amb {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.amb--in-gate { position: absolute; z-index: 5; }
+
+.amb__m {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  display: block;
+  color: inherit;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: amb-fall var(--dur) linear var(--delay) infinite;
+}
+.amb[data-dir='rise'] .amb__m {
+  top: auto;
+  bottom: 0;
+  animation-name: amb-rise;
+}
+
+@keyframes amb-fall {
+  0%   { transform: translate3d(0, -14vh, 0) rotate(0deg) scale(var(--scale)); opacity: 0; }
+  7%   { opacity: var(--amb-o, 0.5); }
+  88%  { opacity: var(--amb-o, 0.5); }
+  100% { transform: translate3d(var(--drift), 112vh, 0) rotate(var(--spin)) scale(var(--scale)); opacity: 0; }
+}
+@keyframes amb-rise {
+  0%   { transform: translate3d(0, 14vh, 0) rotate(0deg) scale(var(--scale)); opacity: 0; }
+  9%   { opacity: var(--amb-o, 0.5); }
+  85%  { opacity: var(--amb-o, 0.5); }
+  100% { transform: translate3d(var(--drift), -112vh, 0) rotate(calc(var(--spin) * 0.06)) scale(var(--scale)); opacity: 0; }
+}
+
+/* The motifs themselves. Shapes, not images — forty drifting <img> tags would
+   cost more than the background plate they drift over. */
+/* Narrow rather than round: at this size a circle reads as a smudge on the
+   type it drifts over, where an elongated petal reads as a petal. */
+.amb--petal .amb__m {
+  width: 8px; height: 12px;
+  background: currentColor;
+  border-radius: 50% 0 50% 50%;
+}
+.amb--leaf .amb__m {
+  width: 17px; height: 9px;
+  background: currentColor;
+  border-radius: 0 100% 0 100%;
+}
+.amb--lotus .amb__m {
+  width: 10px; height: 10px;
+  background: currentColor;
+  border-radius: 50% 12% 50% 12%;
+}
+.amb--lantern .amb__m {
+  width: 11px; height: 16px;
+  background: linear-gradient(180deg, currentColor, transparent 140%);
+  border-radius: 42% 42% 46% 46% / 54% 54% 46% 46%;
+  box-shadow: 0 0 14px 2px currentColor;
+}
+.amb--spark .amb__m {
+  width: 4px; height: 4px;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 8px 1px currentColor;
+}
+
+/* A frozen petal halfway down the screen is worse than no petal. */
+@media (prefers-reduced-motion: reduce) {
+  .amb { display: none; }
+}
+
+/* ---------------- Parallax ----------------
+   The section becomes a window onto a plate that stays with the viewport, so
+   the artwork slides against the content as you scroll.
+
+   Held to wider screens on purpose: iOS Safari ignores a fixed attachment and
+   several Android browsers repaint the whole plate on every frame doing it, so
+   a phone gets the plate standing still — the design without the drift, not a
+   broken version of it. */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .tpl [data-parallax] { background-attachment: fixed; }
+}
+
+
+/* ==========================================================================
+   Installed app
+   What separates an invitation opened from a home screen from one opened in a
+   browser tab. All of it is harmless in a tab, so none of it is conditional
+   except where noted.
+   ========================================================================== */
+
+/* The viewport is set to cover the notch, which means the page now has to
+   keep its own content out from under it. */
+.tpl {
+  padding-top: env(safe-area-inset-top);
+  overscroll-behavior-y: none;   /* no rubber-band showing the page behind */
+}
+.tpl main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+.tpl .chrome {
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  right: calc(16px + env(safe-area-inset-right));
+}
+@media (max-width: 620px) {
+  .tpl .chrome {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    right: calc(10px + env(safe-area-inset-right));
+  }
+}
+
+/* The gate is fixed to the viewport, so it needs the inset directly. */
+.tpl [class$='-gate'] { padding-top: env(safe-area-inset-top); }
+
+/* A grey flash on every tap is the clearest tell that something is a web page.
+   Focus rings stay: they are how the invitation is usable from a keyboard. */
+.tpl a, .tpl button, .tpl label, .tpl summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Long-pressing an invitation should not offer to copy the couple's names the
+   way it would on a web page — but the story and the venue are things a guest
+   genuinely wants to select, so this is limited to the controls. */
+.tpl button, .tpl .chrome, .tpl [class$='-gate__names'] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Installed, there is nowhere to go "back" to — the button would leave the
+   app's scope and hand the guest to a browser. */
+html[data-standalone='true'] .tpl .chrome > a[href^='/templates'],
+html[data-standalone='true'] .tpl .chrome > a[href='/'] {
+  display: none;
+}
+
+/* ---------------- Install banner ----------------
+   Sits above the floating controls, clear of the home indicator. Styled from
+   currentColor like the guest strip, so it takes each template's palette. */
+.vg-install {
+  position: fixed;
+  z-index: 55;
+  left: calc(12px + env(safe-area-inset-left));
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  background: rgb(18 6 10 / 0.92);
+  color: #f3e3be;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+  animation: vg-install-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (min-width: 620px) {
+  .vg-install { left: auto; right: 80px; width: min(24rem, calc(100vw - 6rem)); }
+}
+@keyframes vg-install-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.vg-install__icon { display: block; width: 22px; height: 22px; color: #c8a15a; }
+.vg-install__icon svg { width: 100%; height: 100%; display: block; }
+.vg-install__body { min-width: 0; }
+.vg-install__title {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+}
+.vg-install__text {
+  margin: 0.15rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  opacity: 0.75;
+}
+.vg-install__text strong { opacity: 1; font-weight: 600; }
+
+.vg-install__add {
+  padding: 0.55em 1.1em;
+  border: 0;
+  border-radius: 999px;
+  background: #c8a15a;
+  color: #241004;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.vg-install__close {
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.55;
+  font-size: 0.8rem;
+}
+.vg-install__close:hover { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vg-install { animation: none; }
+}

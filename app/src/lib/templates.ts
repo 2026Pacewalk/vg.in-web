@@ -34,6 +34,7 @@ export const TEMPLATES: TemplateDef[] = [
     gate: 'lotus',
     card: { bg: '#200409', ink: '#F3E3BE', accent: '#C8A15A', layout: 'ornate' },
     demo: {
+      musicUrl: '/audio/library/aaj-sajeya.mp3',
       a: 'Siya', b: 'Kabir', city: 'Udaipur',
       iso: '2026-12-14T18:30:00+05:30',
       human: 'Monday, 14 December 2026',
@@ -88,6 +89,7 @@ export const TEMPLATES: TemplateDef[] = [
     gate: 'agni',
     card: { bg: '#240711', ink: '#F7EBC8', accent: '#C9A227', layout: 'ornate' },
     demo: {
+      musicUrl: '/audio/library/o-piya.mp3',
       a: 'Ishaan', b: 'Aditi', city: 'Jaipur',
       iso: '2027-02-08T19:00:00+05:30',
       human: 'Monday, 8 February 2027',
@@ -134,6 +136,7 @@ export const TEMPLATES: TemplateDef[] = [
     gate: 'curtain',
     card: { bg: '#24060E', ink: '#F0DCAE', accent: '#D4AF6A', layout: 'stage' },
     demo: {
+      musicUrl: '/audio/library/aaj-se-teri.mp3',
       a: 'Aarav', b: 'Meera', city: 'Jaipur',
       iso: '2027-02-09T19:00:00+05:30',
       human: 'Tuesday, 9 February 2027',
@@ -178,6 +181,7 @@ export const TEMPLATES: TemplateDef[] = [
     gate: 'petal',
     card: { bg: '#F2EEE2', ink: '#3A4A38', accent: '#7D6428', layout: 'airy' },
     demo: {
+      musicUrl: '/audio/library/ranjha-flute.mp3',
       a: 'Nina', b: 'Rohan', city: 'Goa',
       iso: '2026-11-22T16:30:00+05:30',
       human: 'Sunday, 22 November 2026',
@@ -221,6 +225,7 @@ export const TEMPLATES: TemplateDef[] = [
     gate: 'garland',
     card: { bg: '#2C0B18', ink: '#FFD9C0', accent: '#E0842B', layout: 'magazine' },
     demo: {
+      musicUrl: '/audio/library/nachde-ne-saare.mp3',
       a: 'Ishita', b: 'Vivaan', city: 'New Delhi',
       iso: '2027-03-03T19:30:00+05:30',
       human: 'Wednesday, 3 March 2027',
@@ -278,6 +283,7 @@ export const TEMPLATES: TemplateDef[] = [
     gate: 'star',
     card: { bg: '#05201A', ink: '#DFF3E7', accent: '#C8A15A', layout: 'arch' },
     demo: {
+      musicUrl: '/audio/library/mere-sohneya.mp3',
       a: 'Zoya', b: 'Imran', city: 'Hyderabad',
       iso: '2027-01-18T17:00:00+05:30',
       human: 'Monday, 18 January 2027',
@@ -328,6 +334,7 @@ export const TEMPLATES: TemplateDef[] = [
     gate: 'phulkari',
     card: { bg: '#FAF4E7', ink: '#4A3510', accent: '#B4530F', layout: 'calm' },
     demo: {
+      musicUrl: '/audio/library/din-shagna-da.mp3',
       a: 'Simran', b: 'Jaskirat', city: 'Amritsar',
       iso: '2026-10-27T10:00:00+05:30',
       human: 'Tuesday, 27 October 2026',
@@ -380,6 +387,7 @@ export const TEMPLATES: TemplateDef[] = [
     gate: 'temple',
     card: { bg: '#2A1204', ink: '#FFE3B0', accent: '#E0A02B', layout: 'temple' },
     demo: {
+      musicUrl: '/audio/library/inkem-inkem.mp3',
       a: 'Divya', b: 'Karthik', city: 'Chennai',
       iso: '2027-05-05T06:30:00+05:30',
       human: 'Wednesday, 5 May 2027',
@@ -426,6 +434,7 @@ export const TEMPLATES: TemplateDef[] = [
     gate: 'line',
     card: { bg: '#07161C', ink: '#EAF4F7', accent: '#5FBFD6', layout: 'swiss' },
     demo: {
+      musicUrl: '/audio/library/malang-sajna.mp3',
       a: 'Tara', b: 'Dev', city: 'Jaipur',
       iso: '2027-04-12T18:00:00+05:30',
       human: 'Monday, 12 April 2027',

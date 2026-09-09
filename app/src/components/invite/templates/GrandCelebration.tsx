@@ -14,6 +14,7 @@ import { GuestExtras } from '../shared/GuestExtras';
 import { WishesWall } from '../shared/WishesWall';
 import { ScratchReveal } from '../shared/ScratchReveal';
 import { MarigoldString } from '../shared/Ornaments';
+import { Ambient } from '../shared/Ambient';
 import type { TemplateProps } from '../shared/TemplateProps';
 import '@/styles/templates/grand-celebration.css';
 import { useT } from '../shared/LangContext';
@@ -83,7 +84,10 @@ export function GrandCelebration({
       <main aria-hidden={!open || undefined}>
         {previewLabel && <p className="tpl-ribbon">{previewLabel}</p>}
 
-        <section className="gc-section gc-hero">
+        {/* Marigold petals over the celebration. */}
+        {open && <Ambient kind="petal" count={15} />}
+
+        <section className="gc-section gc-hero" data-parallax>
           <div className="gc-wrap">
             <p className="gc-hero__label" data-reveal>{content.tagline ?? t('Together with their families')}</p>
             <h1 className="gc-hero__names" data-reveal style={{ ['--delay' as string]: '90ms' }}>
@@ -122,7 +126,7 @@ export function GrandCelebration({
         )}
 
         {/* Schedule with day tabs */}
-        <section className="gc-section" id="schedule">
+        <section className="gc-section" id="schedule" data-parallax>
           <div className="gc-wrap">
             <div className="gc-head" data-reveal>
               <span className="gc-head__no">{no()} —</span>
@@ -167,7 +171,7 @@ export function GrandCelebration({
 
         {/* Hosts */}
         {content.hosts && content.hosts.length > 0 && (
-          <section className="gc-section gc-section--alt">
+          <section className="gc-section gc-section--alt" data-parallax>
             <div className="gc-wrap">
               <div className="gc-head" data-reveal>
                 <span className="gc-head__no">{no()} —</span>
@@ -204,7 +208,7 @@ export function GrandCelebration({
 
         {/* Gallery */}
         {show('gallery') && (
-          <section className="gc-section gc-section--alt">
+          <section className="gc-section gc-section--alt" data-parallax>
             <div className="gc-wrap">
               <div className="gc-head" data-reveal>
                 <span className="gc-head__no">{no()} —</span>
@@ -252,7 +256,7 @@ export function GrandCelebration({
 
         {/* Notes + travel desk */}
         {show('essentials') && (
-          <section className="gc-section gc-section--alt">
+          <section className="gc-section gc-section--alt" data-parallax>
             <div className="gc-wrap">
               <div className="gc-head" data-reveal>
                 <span className="gc-head__no">{no()} —</span>
@@ -288,7 +292,7 @@ export function GrandCelebration({
         </section>
 
 
-        <section className="gc-section" id="rsvp">
+        <section className="gc-section" id="rsvp" data-parallax>
           <div className="gc-wrap--tight">
             <div className="gc-head" data-reveal>
               <span className="gc-head__no">{no()} —</span>
@@ -308,7 +312,7 @@ export function GrandCelebration({
           </div>
         </section>
 
-        <footer className="gc-footer">
+        <footer className="gc-footer" data-parallax>
           <div className="gc-wrap--tight">
             <p className="gc-footer__msg" data-reveal>
               {content.closing ?? 'See you there,'}<br />{content.a} &amp; {content.b}

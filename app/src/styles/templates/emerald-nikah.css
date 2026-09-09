@@ -278,3 +278,7 @@
 
 /* Scratch card over the date */
 .en-scratch { border: 1px solid var(--line-s); background: rgb(200 161 90 / 0.1); border-radius: 999px; }
+
+/* ---------------- Ambient ----------------
+   Lamplight over the jaali. */
+.en .amb--spark { color: #e8d09a; --amb-o: 0.38; }

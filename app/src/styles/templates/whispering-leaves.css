@@ -28,7 +28,10 @@
 .wl-gate {
   position: fixed; inset: 0; z-index: 60;
   display: grid; place-items: center;
-  background: var(--bg-2);
+  background:
+    linear-gradient(rgb(242 238 226 / 0.55), rgb(242 238 226 / 0.55)),
+    url('/photos/whispering-leaves/bg/gate.webp') center / cover no-repeat,
+    var(--bg-2);
   overflow: hidden;
   transition: opacity 0.9s ease 0.7s, visibility 0s linear 1.6s;
 }
@@ -299,3 +302,118 @@
 
 /* Scratch card over the date */
 .wl-scratch { border: 1px solid var(--line-s); background: var(--paper); }
+
+
+/* ==========================================================================
+   Section artwork
+   Each plate under a pale veil. The veil is what holds the contrast; the plate
+   is what makes the section feel like a garden rather than a colour.
+   ========================================================================== */
+.wl-hero, .wl-s--programme, .wl-s--story, .wl-s--gallery,
+.wl-s--guest, .wl-s--rsvp, .wl-footer {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  position: relative;
+}
+
+/* the gazebo and the swan pond */
+.wl-hero {
+  background-image:
+    linear-gradient(rgb(251 248 241 / 0.8), rgb(251 248 241 / 0.86)),
+    url('/photos/whispering-leaves/bg/hero.webp');
+}
+/* the terrace looking out over the valley */
+.wl-s--programme {
+  background-image:
+    linear-gradient(rgb(242 238 226 / 0.87), rgb(242 238 226 / 0.9)),
+    url('/photos/whispering-leaves/bg/programme.webp');
+}
+/* the colonnade */
+.wl-s--story {
+  background-image:
+    linear-gradient(rgb(251 248 241 / 0.85), rgb(251 248 241 / 0.88)),
+    url('/photos/whispering-leaves/bg/story.webp');
+}
+/* the hydrangea walk — the darkest plate, so the heaviest veil */
+.wl-s--gallery {
+  background-image:
+    linear-gradient(rgb(242 238 226 / 0.88), rgb(242 238 226 / 0.91)),
+    url('/photos/whispering-leaves/bg/gallery.webp');
+}
+/* the walled garden */
+.wl-s--guest {
+  background-image:
+    linear-gradient(rgb(251 248 241 / 0.87), rgb(251 248 241 / 0.9)),
+    url('/photos/whispering-leaves/bg/guest.webp');
+}
+/* the blossom path */
+.wl-s--rsvp {
+  background-image:
+    linear-gradient(rgb(242 238 226 / 0.82), rgb(242 238 226 / 0.88)),
+    url('/photos/whispering-leaves/bg/rsvp.webp');
+}
+/* the meadow under an open sky */
+.wl-footer {
+  background-image:
+    linear-gradient(rgb(251 248 241 / 0.84), rgb(251 248 241 / 0.9)),
+    url('/photos/whispering-leaves/bg/footer.webp');
+}
+
+/* ---------------- Ambient ----------------
+   Leaves, which is the template's whole name. Sage, and faint: this is a light
+   ground, so a strong motif would read as dirt on the page. */
+.wl .amb--leaf { color: #7d9070; --amb-o: 0.3; }
+
+
+/* ---------------- Phone ----------------
+   One garden, not a stack of grounds. Everything below applies to phones only;
+   the desktop layout keeps its per-section plates. */
+@media (max-width: 620px) {
+  /* The scene, held still behind the page. */
+  .wl::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: url('/photos/whispering-leaves/bg/hero-portrait.webp') center / cover no-repeat;
+  }
+  /* The veil that keeps the type readable, over the scene and under the page. */
+  .wl::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(rgb(251 248 241 / 0.84), rgb(247 243 233 / 0.9));
+  }
+  /* Lift the page off both. Only main: the gate and the floating controls are
+     already fixed with their own stacking, and a blanket `.wl > *` overrode
+     both — the gate became relative, fell into the flow and scrolled away. */
+  .wl > main { position: relative; z-index: 1; }
+
+  /* Section grounds come off, so the scene shows through unbroken. */
+  .wl-hero, .wl-s--programme, .wl-s--story, .wl-s--gallery,
+  .wl-s--guest, .wl-s--rsvp, .wl-footer {
+    background-image: none;
+    background-color: transparent;
+  }
+
+  /* The scatter is auto-fit at a 200px minimum, which on a phone only ever
+     fits one column — a single polaroid then filled most of the screen. The
+     design scatters them two across, so the count is fixed here rather than
+     left to the track size. */
+  .wl-scatter { grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-top: 2rem; }
+  .wl-polaroid { padding: 8px 8px 30px; }
+  .wl-polaroid__cap { margin-top: 8px; font-size: 0.78rem; }
+
+  /* Two equal columns rather than a ragged wrap, as the design sets them. */
+  .wl-rsvp__chips { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .wl-rsvp__chip span { display: block; text-align: center; }
+
+  /* A thumb-width target, full bleed to the column. */
+  .wl-rsvp__submit { width: 100%; }
+
+  /* The one remaining seam. On desktop the rule separates two grounds; here
+     there is only one ground, so it reads as a stray line across the garden. */
+  .wl-footer { border-top: 0; }
+}

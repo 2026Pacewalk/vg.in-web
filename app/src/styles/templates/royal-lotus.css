@@ -46,7 +46,7 @@
      down the middle of the arch. The 2% overlap hides the seam. */
   background-image:
     linear-gradient(178deg, rgb(74 13 29 / 0.28) 0%, rgb(32 4 9 / 0.52) 78%),
-    url('/photos/royal-lotus/bg/gate.webp');
+    url('/photos/royal-lotus/bg/gate2.webp');
   background-size: 100vw 100%, 100vw 100%;
   background-repeat: no-repeat;
   transition: transform 1.5s cubic-bezier(0.7, 0, 0.2, 1);
@@ -70,7 +70,7 @@
   .rl-door {
     background-image:
       linear-gradient(178deg, rgb(74 13 29 / 0.28) 0%, rgb(32 4 9 / 0.52) 78%),
-      url('/photos/royal-lotus/bg/gate-portrait.webp');
+      url('/photos/royal-lotus/bg/gate2-portrait.webp');
   }
 }
 .rl-gate[data-open='true'] .rl-door--l { transform: translateX(-101%); }
@@ -252,7 +252,7 @@
       rgb(32 4 9 / 0.42) 40%,
       rgb(32 4 9 / 0.80) 78%,
       var(--bg) 100%),
-    url('/photos/royal-lotus/bg/hero.webp') top center / 100% 100% no-repeat;
+    url('/photos/royal-lotus/bg/hero2.webp') top center / 100% 100% no-repeat;
 }
 @media (max-width: 720px) {
   .rl-hero::before {
@@ -262,7 +262,7 @@
         rgb(32 4 9 / 0.52) 34%,
         rgb(32 4 9 / 0.88) 64%,
         var(--bg) 80%),
-      url('/photos/royal-lotus/bg/hero-portrait.webp');
+      url('/photos/royal-lotus/bg/hero2-portrait.webp');
     background-size: auto, cover;
   }
 }
@@ -619,13 +619,15 @@
   margin: clamp(2rem, 5vw, 3.5rem) calc(50% - 50vw) 0;
   aspect-ratio: 1376 / 768;
   container-type: inline-size;
-  background: url('/photos/royal-lotus/bg/story.webp') center / 100% 100% no-repeat;
+  background: url('/photos/royal-lotus/bg/story2.webp') center / 100% 100% no-repeat;
 }
 
 /* --- the story, written into the field --- */
 .rl-cartouche__text {
   position: absolute;
-  left: 36%; right: 36%; top: 18%;
+  /* Measured on the new painting: the only column clear of the peacocks runs
+     37% to 63%, and does not open up until 24% down. */
+  left: 36%; right: 36%; top: 23%;
   display: grid; justify-items: center; gap: 0.9cqw;
   text-align: center;
   color: var(--gold-p);
@@ -654,18 +656,22 @@
   margin: 0.4cqw 0 0.8cqw;
 }
 
+/* The new painting opens later and closes earlier than the old one, and the
+   hashtag and name plates have to fit under the story inside the same field.
+   Set so a story of the sample's length (about 380 characters) ends near 60%,
+   leaving the plaques below it clear. */
 .rl-cartouche__story {
   font-family: var(--font-script-rl), var(--font-indic, serif), serif;
   font-style: italic;
-  font-size: clamp(0.72rem, 1.42cqw, 1.5rem);
-  line-height: 1.68;
+  font-size: clamp(0.62rem, 1.1cqw, 1.35rem);
+  line-height: 1.58;
   margin: 0;
   text-wrap: pretty;
 }
 
 /* --- the hashtag, between the story and the plates --- */
 .rl-cartouche__hash {
-  position: absolute; left: 50%; top: 67.5%; translate: -50% 0;
+  position: absolute; left: 50%; top: 64%; translate: -50% 0;
   margin: 0;
   font-size: clamp(0.6rem, 1.35cqw, 1.05rem);
   letter-spacing: 0.12em;
@@ -678,18 +684,25 @@
   white-space: nowrap;
 }
 
-/* --- the two painted plates --- */
+/* --- the two name plates ---
+   The previous painting had these printed into it and this file pointed at
+   them. The new one leaves the field open, so they are drawn here instead, in
+   the same maroon-and-gold livery as the hashtag plaque above: 11.2:1, and no
+   longer tied to where one particular artist put a rectangle. */
 .rl-plate {
   position: absolute;
-  top: 74.87%; height: 5.6%; width: 11.63%;
+  top: 71.5%; height: 6.2%; width: 12%;
   display: grid; place-items: center;
   margin: 0; padding: 0 0.6%;
   color: var(--gold-p);
   font-family: var(--font-display-rl), var(--font-indic, serif), serif;
   line-height: 1;
+  background: rgb(74 13 29 / 0.92);
+  border: 1px solid rgb(200 161 90 / 0.55);
+  border-radius: 2px;
 }
-.rl-plate--l { left: 37.79%; }
-.rl-plate--r { left: 50.87%; }
+.rl-plate--l { left: 37.5%; }
+.rl-plate--r { left: 50.5%; }
 
 /* The plate is a fixed 11.63% of the cartouche, so the type has to answer to
    the name's length. Measured against this face a glyph averages 0.555em,
@@ -721,9 +734,12 @@
   .rl-cartouche::before {
     content: ''; position: absolute; inset: 0 0 auto 0;
     aspect-ratio: 1376 / 768;
-    background: url('/photos/royal-lotus/bg/story.webp') top center / 100% 100% no-repeat;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 56%, transparent 72%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 56%, transparent 72%);
+    background: url('/photos/royal-lotus/bg/story2.webp') top center / 100% 100% no-repeat;
+    /* The old painting had empty name plates down here that had to be hidden.
+       This one does not, so the fade starts much lower and more of the arch
+       shows. */
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 92%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 92%);
   }
 
   .rl-cartouche__text {
@@ -894,3 +910,45 @@
    scratch card. Extra room at the top lets the painted gateway read as a
    scene before the content sits on it. */
 .rl-hero { padding-top: clamp(4.5rem, 18vw, 14rem); }
+
+
+/* ==========================================================================
+   Section artwork
+   Maroon plates under a maroon wash — the type is cream on dark throughout,
+   so the wash only has to stop the painted corners reaching the text column.
+   ========================================================================== */
+.rl #events, .rl-s--gallery, .rl-s--guest, .rl #rsvp, .rl-footer {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+.rl #events {
+  background-image:
+    linear-gradient(rgb(42 7 16 / 0.82), rgb(42 7 16 / 0.88)),
+    url('/photos/royal-lotus/bg/gallery.webp');
+}
+.rl-s--gallery {
+  background-image:
+    linear-gradient(rgb(42 7 16 / 0.8), rgb(42 7 16 / 0.86)),
+    url('/photos/royal-lotus/bg/gallery.webp');
+}
+.rl-s--guest {
+  background-image:
+    linear-gradient(rgb(42 7 16 / 0.82), rgb(42 7 16 / 0.88)),
+    url('/photos/royal-lotus/bg/guest.webp');
+}
+.rl #rsvp {
+  background-image:
+    linear-gradient(rgb(42 7 16 / 0.8), rgb(42 7 16 / 0.88)),
+    url('/photos/royal-lotus/bg/rsvp.webp');
+}
+.rl-footer {
+  background-image:
+    linear-gradient(rgb(42 7 16 / 0.78), rgb(42 7 16 / 0.9)),
+    url('/photos/royal-lotus/bg/footer.webp');
+}
+
+/* ---------------- Ambient ----------------
+   Lotus petals and the gold dust off the diyas. */
+.rl .amb--lotus { color: #f2b8c6; --amb-o: 0.22; }
+.rl .amb--spark { color: #e8c07a; --amb-o: 0.45; }

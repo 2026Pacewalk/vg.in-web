@@ -640,3 +640,7 @@
 
 /* -------------------------------------------------------------- chrome --- */
 .sp-chrome { --chrome-bg: rgb(36 7 17 / 0.86); --chrome-line: var(--line-s); --chrome-ink: var(--gold-p); }
+
+/* ---------------- Ambient ----------------
+   Gold dust off the seven diyas. */
+.sp .amb--spark { color: #e2c46e; --amb-o: 0.42; }

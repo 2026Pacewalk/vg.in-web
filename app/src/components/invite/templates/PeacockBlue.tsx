@@ -12,6 +12,7 @@ import { Chrome } from '../shared/Chrome';
 import { GuestExtras } from '../shared/GuestExtras';
 import { WishesWall } from '../shared/WishesWall';
 import { ScratchReveal } from '../shared/ScratchReveal';
+import { Ambient } from '../shared/Ambient';
 import type { TemplateProps } from '../shared/TemplateProps';
 import '@/styles/templates/peacock-blue.css';
 import { useT } from '../shared/LangContext';
@@ -63,6 +64,9 @@ export function PeacockBlue({
       {/* ---------------- Invitation ---------------- */}
       <main aria-hidden={!open || undefined}>
         {previewLabel && <p className="tpl-ribbon">{previewLabel}</p>}
+
+        {/* The shimmer off a peacock feather. */}
+        {open && <Ambient kind="spark" count={15} />}
 
         <section className="pb-section pb-hero">
           <div className="pb-wrap">

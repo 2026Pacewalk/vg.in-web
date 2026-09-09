@@ -256,3 +256,7 @@
 
 /* Scratch card over the date */
 .ak-scratch { border: 1px solid var(--line-s); background: var(--paper); }
+
+/* ---------------- Ambient ----------------
+   Marigold petals. */
+.ak .amb--petal { color: #e8a13a; --amb-o: 0.3; }

@@ -15,6 +15,7 @@ import { WishesWall } from '../shared/WishesWall';
 import { ScratchReveal } from '../shared/ScratchReveal';
 import { useT } from '../shared/LangContext';
 import { useSections } from '../shared/useSections';
+import { Ambient } from '../shared/Ambient';
 import type { TemplateProps } from '../shared/TemplateProps';
 import '@/styles/templates/saat-phere.css';
 
@@ -114,6 +115,9 @@ export function SaatPhere({
       {/* ---------------- Invitation ---------------- */}
       <main aria-hidden={!open || undefined}>
         {previewLabel && <p className="tpl-ribbon">{previewLabel}</p>}
+
+        {/* Gold dust off the seven diyas. */}
+        {open && <Ambient kind="spark" count={16} />}
 
         {/* The names are set large on the cover, and the cover is aria-hidden
             once it opens. This keeps a real heading on the page. */}

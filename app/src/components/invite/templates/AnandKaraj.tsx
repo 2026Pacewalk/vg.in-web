@@ -13,6 +13,7 @@ import { GuestExtras } from '../shared/GuestExtras';
 import { WishesWall } from '../shared/WishesWall';
 import { ScratchReveal } from '../shared/ScratchReveal';
 import { Phulkari, CornerFlourish } from '../shared/Ornaments';
+import { Ambient } from '../shared/Ambient';
 import type { TemplateProps } from '../shared/TemplateProps';
 import '@/styles/templates/anand-karaj.css';
 import { useT } from '../shared/LangContext';
@@ -59,8 +60,13 @@ export function AnandKaraj({
       <main aria-hidden={!open || undefined}>
         {previewLabel && <p className="tpl-ribbon">{previewLabel}</p>}
 
-        {show('countdown') && (
-          <section className="ak-section ak-hero">
+        {/* Marigold petals. */}
+        {open && <Ambient kind="petal" count={14} />}
+
+        {/* The countdown guard covers the countdown alone. It used to wrap this
+            whole section, so switching the countdown off took the couple's
+            names, the date and both buttons down with it. */}
+        <section className="ak-section ak-hero">
             <div className="ak-wrap">
               {content.blessing && <p className="ak-hero__ik" data-reveal>{content.blessing}</p>}
               {content.blessingNote && <p className="ak-hero__note" data-reveal>{content.blessingNote}</p>}
@@ -76,25 +82,26 @@ export function AnandKaraj({
                 </ScratchReveal>
                 <span>{content.venue} · {content.city}</span>
               </div>
-              <div className="ak-count" data-reveal style={{ ['--delay' as string]: '310ms' }}>
-                {cd.done ? (
-                  <p className="ak-count__done">{t('Today, by His grace.')}</p>
-                ) : (
-                  ([[t('Days'), cd.d], [t('Hours'), cd.h], [t('Minutes'), cd.m]] as const).map(([l, v]) => (
-                    <span className="ak-count__unit" key={l}>
-                      <span className="ak-count__n">{v}</span>
-                      <span className="ak-count__l">{l}</span>
-                    </span>
-                  ))
-                )}
-              </div>
+              {show('countdown') && (
+                <div className="ak-count" data-reveal style={{ ['--delay' as string]: '310ms' }}>
+                  {cd.done ? (
+                    <p className="ak-count__done">{t('Today, by His grace.')}</p>
+                  ) : (
+                    ([[t('Days'), cd.d], [t('Hours'), cd.h], [t('Minutes'), cd.m]] as const).map(([l, v]) => (
+                      <span className="ak-count__unit" key={l}>
+                        <span className="ak-count__n">{v}</span>
+                        <span className="ak-count__l">{l}</span>
+                      </span>
+                    ))
+                  )}
+                </div>
+              )}
               <div className="ak-hero__actions" data-reveal style={{ ['--delay' as string]: '380ms' }}>
                 <a className="ak-btn" href="#rsvp">{t('Let us know')}</a>
                 <a className="ak-btn ak-btn--ghost" href="#days">{t('The itinerary')}</a>
               </div>
             </div>
           </section>
-        )}
 
         <Phulkari className="ak-phulkari" />
 

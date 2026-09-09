@@ -258,3 +258,7 @@
 
 /* Scratch card over the date */
 .pb-scratch { border: 1px solid var(--line-s); background: var(--bg-2); border-radius: 0; }
+
+/* ---------------- Ambient ----------------
+   The shimmer off a peacock feather. */
+.pb .amb--spark { color: #8fd6d0; --amb-o: 0.36; }

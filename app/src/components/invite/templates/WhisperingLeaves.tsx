@@ -12,6 +12,7 @@ import { Chrome } from '../shared/Chrome';
 import { GuestExtras } from '../shared/GuestExtras';
 import { WishesWall } from '../shared/WishesWall';
 import { ScratchReveal } from '../shared/ScratchReveal';
+import { Ambient } from '../shared/Ambient';
 import type { TemplateProps } from '../shared/TemplateProps';
 import '@/styles/templates/whispering-leaves.css';
 import { useT } from '../shared/LangContext';
@@ -84,9 +85,14 @@ export function WhisperingLeaves({
       <main aria-hidden={!open || undefined}>
         {previewLabel && <p className="tpl-ribbon">{previewLabel}</p>}
 
-        {/* Hero — hard left, mark breaking the grid on the right */}
-        {show('countdown') && (
-          <section className="wl-section wl-hero">
+        {/* Leaves drifting over the garden. */}
+        {open && <Ambient kind="leaf" count={13} />}
+
+        {/* Hero — hard left, mark breaking the grid on the right.
+            The countdown guard belongs on the countdown alone: it used to wrap
+            this whole section, so a couple who switched the countdown off lost
+            their own names, the date and both buttons with it. */}
+        <section className="wl-section wl-hero" data-parallax>
             <Icon name="i-leaf" className="wl-hero__leaf" />
             <div className="wl-wrap">
               <div className="wl-bay">
@@ -105,26 +111,27 @@ export function WhisperingLeaves({
                     <a className="wl-btn" href="#rsvp">{t('Let them know')}</a>
                     <a className="wl-btn wl-btn--ghost" href="#days">{t('The days')}</a>
                   </div>
-                  <div className="wl-count" data-reveal style={{ ['--delay' as string]: '350ms' }}>
-                    {cd.done ? (
-                      <p className="wl-count__done">{t('Today is the day.')}</p>
-                    ) : (
-                      ([[t('Days'), cd.d], [t('Hours'), cd.h], [t('Minutes'), cd.m]] as const).map(([l, v]) => (
-                        <span className="wl-count__unit" key={l}>
-                          <span className="wl-count__n">{v}</span>
-                          <span className="wl-count__l">{l}</span>
-                        </span>
-                      ))
-                    )}
-                  </div>
+                  {show('countdown') && (
+                    <div className="wl-count" data-reveal style={{ ['--delay' as string]: '350ms' }}>
+                      {cd.done ? (
+                        <p className="wl-count__done">{t('Today is the day.')}</p>
+                      ) : (
+                        ([[t('Days'), cd.d], [t('Hours'), cd.h], [t('Minutes'), cd.m]] as const).map(([l, v]) => (
+                          <span className="wl-count__unit" key={l}>
+                            <span className="wl-count__n">{v}</span>
+                            <span className="wl-count__l">{l}</span>
+                          </span>
+                        ))
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
           </section>
-        )}
 
         {/* Ceremonies down a vine — pushed right */}
-        <section className="wl-section" id="days" style={{ background: 'var(--bg-2)' }}>
+        <section className="wl-section wl-s--programme" id="days" data-parallax>
           <div className="wl-wrap">
             <div className="wl-bay">
               <div className="wl-bay__narrow">
@@ -155,7 +162,7 @@ export function WhisperingLeaves({
 
         {/* Story — pinned left again */}
         {show('story') && (
-          <section className="wl-section">
+          <section className="wl-section wl-s--story" data-parallax>
             <div className="wl-wrap">
               <div className="wl-bay">
                 <div className="wl-bay__narrow">
@@ -173,7 +180,7 @@ export function WhisperingLeaves({
 
         {/* Scattered polaroids */}
         {show('gallery') && (
-          <section className="wl-section" style={{ background: 'var(--bg-2)' }}>
+          <section className="wl-section wl-s--gallery" data-parallax>
             <div className="wl-wrap">
               <div className="wl-bay__narrow">
                 <p className="wl-eyebrow" data-reveal>{t('Moments')}</p>
@@ -201,7 +208,7 @@ export function WhisperingLeaves({
 
         {/* Notes as prose */}
         {show('essentials') && (
-          <section className="wl-section">
+          <section className="wl-section wl-s--guest" data-parallax>
             <div className="wl-wrap">
               <div className="wl-bay">
                 <div className="wl-bay__narrow">
@@ -244,7 +251,7 @@ export function WhisperingLeaves({
         </section>
 
 
-        <section className="wl-section" id="rsvp" style={{ background: 'var(--bg-2)' }}>
+        <section className="wl-section wl-s--rsvp" id="rsvp" data-parallax>
           <div className="wl-wrap">
             <div className="wl-bay__narrow">
               <p className="wl-eyebrow" data-reveal>{t('Kindly respond')}</p>
@@ -263,7 +270,7 @@ export function WhisperingLeaves({
           </div>
         </section>
 
-        <footer className="wl-footer">
+        <footer className="wl-footer" data-parallax>
           <div className="wl-wrap">
             <div className="wl-bay__narrow">
               <p className="wl-footer__msg" data-reveal>

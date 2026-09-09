@@ -14,6 +14,7 @@ import { GuestExtras } from '../shared/GuestExtras';
 import { WishesWall } from '../shared/WishesWall';
 import { ScratchReveal } from '../shared/ScratchReveal';
 import { Paisley } from '../shared/Ornaments';
+import { Ambient } from '../shared/Ambient';
 import type { TemplateProps } from '../shared/TemplateProps';
 import '@/styles/templates/royal-lotus.css';
 import { useT } from '../shared/LangContext';
@@ -182,6 +183,9 @@ export function RoyalLotus({
       <main aria-hidden={!open || undefined}>
         {previewLabel && <p className="tpl-ribbon">{previewLabel}</p>}
 
+        {/* Lotus petals over the palace. */}
+        {open && <Ambient kind="lotus" count={13} />}
+
         {/* The names are set large on the cover, and the cover is aria-hidden
             once the doors open. This keeps a real heading on the page for
             search engines and screen readers without drawing it twice. */}
@@ -189,7 +193,7 @@ export function RoyalLotus({
           {content.a} {t('and')} {content.b} — {content.tagline ?? 'Are getting married'}
         </h1>
 
-        <section className="rl-section rl-hero">
+        <section className="rl-section rl-hero" data-parallax>
           <Icon name="i-mandala" className="rl-mandala" />
           <div className="rl-wrap">
             {/* The names were announced on the cover. This section is what the
@@ -246,7 +250,7 @@ export function RoyalLotus({
           </section>
         )}
 
-        <section className="rl-section" id="events">
+        <section className="rl-section" id="events" data-parallax>
           <div className="rl-wrap">
             <div className="rl-head" data-reveal>
               <p className="rl-eyebrow">{t('The celebration')}</p>
@@ -305,7 +309,7 @@ export function RoyalLotus({
         )}
 
         {show('gallery') && (
-          <section className="rl-section">
+          <section className="rl-section rl-s--gallery" data-parallax>
             <div className="rl-wrap">
               <div className="rl-head" data-reveal>
                 <p className="rl-eyebrow">{t('Our gallery wall')}</p>
@@ -329,7 +333,7 @@ export function RoyalLotus({
         )}
 
         {show('essentials') && (
-          <section className="rl-section">
+          <section className="rl-section rl-s--guest" data-parallax>
             <div className="rl-wrap">
               <div className="rl-head" data-reveal>
                 <p className="rl-eyebrow">{t('Good to know')}</p>
@@ -363,7 +367,7 @@ export function RoyalLotus({
         </section>
 
 
-        <section className="rl-section" id="rsvp">
+        <section className="rl-section" id="rsvp" data-parallax>
           <div className="rl-wrap--tight">
             <div className="rl-head" data-reveal>
               <p className="rl-eyebrow">{t('Kindly respond')}</p>
@@ -383,7 +387,7 @@ export function RoyalLotus({
           </div>
         </section>
 
-        <footer className="rl-footer">
+        <footer className="rl-footer" data-parallax>
           <div className="rl-wrap--tight">
             <div className="rl-rule" data-reveal><Icon name="i-lotus" /></div>
             <p className="rl-footer__msg" data-reveal>

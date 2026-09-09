@@ -33,6 +33,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title, description, url: `${SITE_URL}/preview/${slug}`, type: 'website',
       images: [{ url: `${SITE_URL}/api/og?preview=${slug}`, width: 1200, height: 630 }],
     },
+    // The demos are installable too, so what a couple tries is what a guest gets.
+    manifest: `/api/manifest?preview=${encodeURIComponent(slug)}`,
   };
 }
 

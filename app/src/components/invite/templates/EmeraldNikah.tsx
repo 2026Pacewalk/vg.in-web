@@ -13,6 +13,7 @@ import { GuestExtras } from '../shared/GuestExtras';
 import { WishesWall } from '../shared/WishesWall';
 import { ScratchReveal } from '../shared/ScratchReveal';
 import { Jaali } from '../shared/Ornaments';
+import { Ambient } from '../shared/Ambient';
 import type { TemplateProps } from '../shared/TemplateProps';
 import '@/styles/templates/emerald-nikah.css';
 import { useT } from '../shared/LangContext';
@@ -61,6 +62,9 @@ export function EmeraldNikah({
       <main aria-hidden={!open || undefined}>
         {previewLabel && <p className="tpl-ribbon">{previewLabel}</p>}
 
+        {/* Lamplight over the jaali. */}
+        {open && <Ambient kind="spark" count={14} />}
+
         {/* The page opens with the invocation, not a countdown */}
         {content.blessing && (
           <section className="en-invocation">
@@ -73,8 +77,10 @@ export function EmeraldNikah({
           </section>
         )}
 
-        {show('countdown') && (
-          <section className="en-section" style={{ paddingTop: 0 }}>
+        {/* The countdown guard covers the countdown alone. It used to wrap this
+            whole section, so switching the countdown off took the couple's
+            names, the date and both buttons down with it. */}
+        <section className="en-section" style={{ paddingTop: 0 }}>
             <div className="en-wrap--tight">
               <div className="en-arch en-hero" data-reveal>
                 <Jaali className="en-jaali" />
@@ -88,18 +94,20 @@ export function EmeraldNikah({
                   </ScratchReveal>
                   <span>{content.venue} · {content.city}</span>
                 </div>
-                <div className="en-count">
-                  {cd.done ? (
-                    <p className="en-count__done">{t('Alhamdulillah — today is the day.')}</p>
-                  ) : (
-                    ([[t('Days'), cd.d], [t('Hours'), cd.h], [t('Minutes'), cd.m]] as const).map(([l, v]) => (
-                      <span className="en-count__unit" key={l}>
-                        <span className="en-count__n">{v}</span>
-                        <span className="en-count__l">{l}</span>
-                      </span>
-                    ))
-                  )}
-                </div>
+                {show('countdown') && (
+                  <div className="en-count">
+                    {cd.done ? (
+                      <p className="en-count__done">{t('Alhamdulillah — today is the day.')}</p>
+                    ) : (
+                      ([[t('Days'), cd.d], [t('Hours'), cd.h], [t('Minutes'), cd.m]] as const).map(([l, v]) => (
+                        <span className="en-count__unit" key={l}>
+                          <span className="en-count__n">{v}</span>
+                          <span className="en-count__l">{l}</span>
+                        </span>
+                      ))
+                    )}
+                  </div>
+                )}
                 <div className="en-hero__actions">
                   <a className="en-btn en-btn--solid" href="#rsvp">{t('Respond')}</a>
                   <a className="en-btn" href="#events">{t('The ceremonies')}</a>
@@ -107,7 +115,6 @@ export function EmeraldNikah({
               </div>
             </div>
           </section>
-        )}
 
         {content.hosts && content.hosts.length > 0 && (
           <section className="en-section" style={{ paddingTop: 0 }}>

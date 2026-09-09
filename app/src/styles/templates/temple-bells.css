@@ -333,3 +333,7 @@
 
 /* Scratch card over the date */
 .tb-scratch { border: 1px solid var(--line-s); background: rgb(224 160 43 / 0.12); }
+
+/* ---------------- Ambient ----------------
+   Jasmine and brass light. */
+.tb .amb--petal { color: #ffd48a; --amb-o: 0.3; }

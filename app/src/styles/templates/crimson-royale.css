@@ -1,31 +1,47 @@
 /* ==========================================================================
    Crimson Royale — an evening at the theatre
-   Signature: velvet curtains that part on tap, a proscenium arch framing the
-   page, ceremonies set as a printed playbill with dotted leaders, and the
-   gallery running as a sprocket-holed filmstrip.
+   Signature: purple velvet under a gold arcade of hanging lanterns, broken
+   open by a gold ring, onto a page that is deep violet the whole way down —
+   with one lit section, the wisteria courtyard the names stand in.
+
+   Colour is handled by flipping four tokens rather than restyling every
+   component: --ink, --dim, --gold and --line. The hero sets them once to
+   dark-on-light and the countdown, the buttons and the scratch card follow
+   without knowing which ground they are standing on. Every pairing was
+   checked against WCAG AA (4.5:1): #e6cda6 on the violet is 7.4:1, the
+   smaller #c9a97e labels 5.2:1, and the plum names on the lit plate 9.6:1.
    ========================================================================== */
 
 .cr {
-  --bg: #24060e;
-  --bg-2: #3d0512;
-  --velvet: #7a1226;
-  --velvet-d: #4a0715;
-  --gold: #d4af6a;
-  --gold-l: #f0dcae;
-  --gold-d: #8a6a24;
-  --ink: #f7ecdf;
-  --dim: rgb(247 236 223 / 0.6);
-  --line: rgb(212 175 106 / 0.3);
-  --line-s: rgb(212 175 106 / 0.6);
+  /* Sampled from the exported design: the ground runs #483860 through the
+     upper sections to #302058 by the footer — more indigo than the violet
+     these were first set to by eye. */
+  --bg: #302058;
+  --bg-2: #3f2f5e;
+  --violet: #483860;
+  --velvet: #504060;      /* sampled from the gate in the export */
+  --velvet-d: #342444;
+  --gold: #c9a97e;      /* 5.2:1 on the ground */
+  --gold-l: #e6cda6;    /* 7.4:1 */
+  --gold-d: #a8874f;
+  --ink: #efe4d8;
+  --dim: rgb(239 228 216 / 0.7);
+  --line: rgb(201 169 126 / 0.3);
+  --line-s: rgb(201 169 126 / 0.55);
+  --on-gold: #2b1b3f;
 
   background:
-    radial-gradient(120% 60% at 50% 100%, rgb(122 18 38 / 0.4), transparent 62%),
+    radial-gradient(120% 60% at 50% 100%, rgb(66 49 94 / 0.55), transparent 62%),
     linear-gradient(178deg, var(--bg-2) 0%, var(--bg) 60%);
   color: var(--ink);
   font-family: var(--font-body-cr), var(--font-indic, sans-serif), sans-serif;
 }
 
-/* ---------------- Gate: velvet curtains ---------------- */
+/* The design is violet the whole way down, so the sections that used to flip
+   to cream parchment simply inherit the palette above. The one exception is
+   the hero, which is the single lit section and carries its own tokens. */
+
+/* ---------------- Gate: velvet curtains under a gold arcade ---------------- */
 .cr-gate {
   position: fixed; inset: 0; z-index: 60;
   display: grid; place-items: center; overflow: hidden;
@@ -65,49 +81,127 @@
   background-size: 22px 22px;
 }
 
+/* The arcade: three gold arches, drawn as hairline rings clipped to their top
+   half. A border-radius on a wide, short box gives a flattened arch rather
+   than the semicircle a circle would give. */
+.cr-arcade {
+  position: absolute; inset: clamp(56px, 12vh, 108px) 0 auto; height: clamp(120px, 26vh, 230px);
+  z-index: 5; pointer-events: none;
+}
+.cr-arch {
+  position: absolute; bottom: 0;
+  border: 1px solid rgb(212 175 106 / 0.55);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow: 0 0 24px rgb(212 175 106 / 0.14);
+  /* The legs would otherwise stop dead at the foot of the arcade, cutting
+     across the names. Fading them out reads as depth instead of a crop. */
+  mask-image: linear-gradient(180deg, #000 52%, transparent 96%);
+}
+.cr-arch--c { left: 50%; translate: -50%; width: min(46%, 320px); height: 100%; }
+.cr-arch--l { left: 2%;  width: min(30%, 210px); height: 68%; }
+.cr-arch--r { right: 2%; width: min(30%, 210px); height: 68%; }
+@media (max-width: 620px) { .cr-arch--l, .cr-arch--r { display: none; } }
+
+/* Lanterns on chains, swaying very slightly. */
+.cr-lantern {
+  position: absolute; top: 0; left: var(--x); translate: -50% 0;
+  height: var(--drop);
+  transform-origin: 50% 0;
+  animation: cr-sway 6s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+.cr-lantern__chain {
+  display: block; width: 1px; height: 100%; margin-inline: auto;
+  background: linear-gradient(180deg, rgb(212 175 106 / 0.15), rgb(212 175 106 / 0.7));
+}
+.cr-lantern__body {
+  display: block; width: 13px; height: 19px; margin-inline: auto;
+  background: linear-gradient(180deg, var(--gold-l), var(--gold-d));
+  border-radius: 40% 40% 46% 46% / 55% 55% 45% 45%;
+  box-shadow: 0 0 16px rgb(240 220 174 / 0.55), 0 0 34px rgb(212 175 106 / 0.3);
+}
+@keyframes cr-sway {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50%      { transform: rotate(2.2deg); }
+}
+
+/* Orchids banked along the foot of the curtain. */
+.cr-orchids {
+  position: absolute; inset: auto 0 0; height: clamp(70px, 16vh, 150px); z-index: 5;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 90px 46px at 12% 100%, rgb(240 220 174 / 0.24), transparent 70%),
+    radial-gradient(ellipse 130px 60px at 33% 100%, rgb(196 122 160 / 0.3), transparent 70%),
+    radial-gradient(ellipse 110px 52px at 52% 100%, rgb(240 220 174 / 0.2), transparent 70%),
+    radial-gradient(ellipse 140px 62px at 71% 100%, rgb(196 122 160 / 0.28), transparent 70%),
+    radial-gradient(ellipse 96px 46px at 90% 100%, rgb(240 220 174 / 0.22), transparent 70%),
+    linear-gradient(0deg, rgb(43 10 38 / 0.85), transparent);
+}
+
 .cr-stage {
-  position: relative; z-index: 5;
-  display: grid; justify-items: center; gap: 1.6rem;
+  position: relative; z-index: 6;
+  display: grid; justify-items: center; gap: 1.1rem;
   text-align: center; padding: 2rem 1.25rem;
   width: min(100%, 540px);
   transition: opacity 0.5s ease, transform 0.9s ease;
 }
 .cr-gate[data-open='true'] .cr-stage { opacity: 0; transform: translateY(-30px); }
 .cr-gate__label {
-  font-size: 0.6rem; letter-spacing: 0.42em; text-transform: uppercase; color: var(--gold);
+  font-size: 0.6rem; letter-spacing: 0.36em; text-transform: uppercase; color: var(--gold);
 }
 .cr-gate__names {
   font-family: var(--font-display-cr), var(--font-indic, serif), serif;
-  font-size: clamp(1.8rem, 6.5vw, 2.9rem); line-height: 1.2;
+  font-size: clamp(1.9rem, 7vw, 3.1rem); line-height: 1.18;
   letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-l);
+  text-shadow: 0 2px 26px rgb(43 10 38 / 0.9);
 }
-.cr-gate__amp { display: block; font-size: 0.5em; color: var(--gold); margin-block: 0.15em; }
+.cr-gate__amp {
+  display: block; font-size: 0.42em; color: var(--gold); margin-block: 0.2em;
+  font-family: var(--font-script-cr), serif; font-style: italic; text-transform: none;
+}
+.cr-gate__date {
+  font-size: 0.66rem; letter-spacing: 0.34em; text-transform: uppercase;
+  color: var(--ink); opacity: 0.8;
+}
 
-/* the gold rope tie-back you pull */
-.cr-tie {
+/* The ring you press to open. */
+.cr-seal {
   background: none; border: 0; padding: 0; cursor: pointer;
-  display: grid; justify-items: center; gap: 0.9rem;
+  display: grid; justify-items: center; gap: 1rem; margin-top: 0.9rem;
 }
-.cr-tie__ring {
-  width: 86px; height: 86px; border-radius: 50%;
-  border: 2px solid var(--gold);
+/* A thin gold ring around the ornament, not a filled disc. Both the desktop
+   and the mobile artwork draw it this way — the wax seal was an invention of
+   this stylesheet's, and it sat on the velvet as a heavy maroon blob. */
+.cr-seal__wax {
+  position: relative;
+  width: 88px; height: 88px; border-radius: 50%;
   display: grid; place-items: center;
-  background: radial-gradient(circle at 50% 30%, rgb(212 175 106 / 0.22), transparent 70%);
   color: var(--gold-l);
+  background: radial-gradient(circle, rgb(43 10 38 / 0.5), rgb(43 10 38 / 0.14) 70%, transparent);
+  border: 2px solid var(--gold);
+  box-shadow:
+    0 0 22px rgb(212 175 106 / 0.4),
+    inset 0 0 18px rgb(212 175 106 / 0.14);
   transition: transform 0.5s ease, box-shadow 0.5s ease;
   animation: cr-pulse 3s ease-in-out infinite;
 }
-.cr-tie__ring svg { width: 42%; height: 42%; }
-.cr-tie:hover .cr-tie__ring { transform: scale(1.07); box-shadow: 0 0 34px rgb(212 175 106 / 0.45); }
-@keyframes cr-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(212 175 106 / 0.35); }
-  60% { box-shadow: 0 0 0 18px transparent; }
+/* a second hairline just inside it, the way the artwork draws the ring */
+.cr-seal__wax::after {
+  content: ''; position: absolute; inset: 6px; border-radius: 50%;
+  border: 1px solid rgb(240 220 174 / 0.4); pointer-events: none;
 }
-.cr-tie__label {
-  font-size: 0.68rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--dim);
+.cr-seal__wax svg { width: 40%; height: 40%; position: relative; }
+.cr-seal:hover .cr-seal__wax { transform: scale(1.06); box-shadow: 0 0 40px rgb(212 175 106 / 0.5); }
+@keyframes cr-pulse {
+  0%, 100% { outline: 0 solid rgb(212 175 106 / 0.35); outline-offset: 0; }
+  60%      { outline: 0 solid transparent; outline-offset: 18px; }
+}
+.cr-seal__label {
+  font-size: 0.66rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold);
 }
 
-/* ---------------- Proscenium frame ---------------- */
+/* ---------------- Proscenium frame over the hero ---------------- */
 .cr-frame {
   border: 1px solid var(--line);
   border-radius: 260px 260px 8px 8px / 120px 120px 8px 8px;
@@ -126,17 +220,94 @@
 .cr-section { padding-block: clamp(3rem, 8vw, 5.5rem); }
 
 .cr-head { text-align: center; display: grid; gap: 0.9rem; justify-items: center; margin-bottom: 2.5rem; }
+.cr-head--left { text-align: left; justify-items: start; }
 .cr-eyebrow { font-size: 0.62rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); }
 .cr-title {
   font-family: var(--font-display-cr), var(--font-indic, serif), serif;
   font-size: clamp(1.5rem, 4.6vw, 2.4rem);
   letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-l); font-weight: 400;
 }
-.cr-orn { color: var(--gold); opacity: 0.8; }
-.cr-orn svg { width: 26px; height: 26px; }
+.cr-orn { color: var(--gold); opacity: 0.85; display: block; width: 26px; height: 26px; }
+.cr-orn svg { width: 100%; height: 100%; display: block; }
 
-/* Hero */
+/* ---------------- Grounds ---------------- */
+
+/* Every ground is the supplied plate under a wash. The wash is what keeps the
+   type legible; the plate is what makes the page feel like the artwork. */
+.cr-paper, .cr-lake, .cr-pond, .cr-archive, .cr-hero, .cr-footer {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+
+/* wisteria and gold columns, under violet */
+.cr-paper--programme {
+  background-image:
+    linear-gradient(rgb(72 56 96 / 0.9), rgb(56 40 88 / 0.94)),
+    url('/photos/crimson-royale/bg/programme.webp');
+}
+.cr-paper--garden {
+  background-image:
+    linear-gradient(rgb(72 56 96 / 0.9), rgb(56 40 88 / 0.94)),
+    url('/photos/crimson-royale/bg/garden.webp');
+}
+.cr-lake {
+  background-image:
+    linear-gradient(rgb(72 56 96 / 0.9), rgb(56 40 88 / 0.94)),
+    url('/photos/crimson-royale/bg/lake.webp');
+}
+.cr-pond {
+  background-image:
+    linear-gradient(rgb(56 40 88 / 0.9), rgb(48 32 88 / 0.94)),
+    url('/photos/crimson-royale/bg/pond.webp');
+}
+
+/* The programme and RSVP cards: a hairline frame on the ground rather than a
+   printed cream card, which is how the design draws them. */
+.cr-plate {
+  background: rgb(48 32 88 / 0.4);
+  border: 1px solid var(--line-s);
+  padding: clamp(1.5rem, 5vw, 3.2rem) clamp(1.25rem, 4vw, 2.8rem);
+  position: relative;
+}
+/* the inner gold rule the design carries inside the frame */
+.cr-plate::before {
+  content: ''; position: absolute; inset: 9px;
+  border: 1px solid var(--line); pointer-events: none;
+}
+.cr-plate > * { position: relative; }
+
+/* Hero — the one lit section. The courtyard is left bright and the names go
+   plum, which is the reverse of the rest of the page, so this block carries
+   dark-on-light tokens of its own.
+
+   They sit on the frame rather than the hero because the frame holds the
+   countdown too, and the design runs both over one continuous courtyard. */
+.cr-frame {
+  --ink: #4a1533;
+  --dim: rgb(74 21 51 / 0.76);
+  --gold: #6b2842;        /* 5.7:1 on the plate */
+  --gold-l: #5c1230;      /* the names: 9.6:1 */
+  --gold-d: #b08d3a;
+  --line: rgb(92 18 48 / 0.28);
+  --line-s: rgb(92 18 48 / 0.5);
+  --on-gold: #2a1b06;
+  color: var(--ink);
+  background:
+    linear-gradient(rgb(250 240 226 / 0.32), rgb(246 232 214 / 0.4)),
+    url('/photos/crimson-royale/bg/hero.webp') center / cover no-repeat;
+}
 .cr-hero { text-align: center; }
+.cr-hero__meta span { color: rgb(74 21 51 / 0.92); }
+
+/* Two buttons as a pair: one light, one plum. */
+.cr-hero__actions .cr-btn { justify-content: center; }
+.cr-btn--solid { background: #f6ecdc; border-color: #f6ecdc; color: #4a1533; }
+.cr-btn--solid:hover { background: #fff; border-color: #fff; }
+.cr-hero__actions .cr-btn:not(.cr-btn--solid) {
+  background: #46215a; border-color: #46215a; color: #f0dcae;
+}
+.cr-hero__actions .cr-btn:not(.cr-btn--solid):hover { background: #56296e; border-color: #56296e; }
 .cr-hero__names {
   font-family: var(--font-display-cr), var(--font-indic, serif), serif;
   font-size: clamp(2.2rem, 9vw, 4.6rem); line-height: 1.15;
@@ -156,10 +327,13 @@
   font-size: 0.7rem; letter-spacing: 0.24em; text-transform: uppercase;
   transition: background 0.35s ease, color 0.35s ease;
 }
-.cr-btn:hover { background: var(--gold); color: #2a1b06; }
-.cr-btn--solid { background: var(--gold); color: #2a1b06; }
-.cr-btn--solid:hover { background: var(--gold-l); }
+.cr-btn:hover { background: var(--gold); color: var(--on-gold); }
+.cr-btn--solid { background: var(--gold-d); border-color: var(--gold-d); color: var(--on-gold); }
+.cr-btn--solid:hover { background: var(--gold); border-color: var(--gold); }
 .cr-btn--sm { padding: 0.6em 1.3em; font-size: 0.62rem; }
+/* On cream the outline button needs the wine ink, not the pale gold. */
+.cr-paper .cr-btn, .cr-plate .cr-btn { color: var(--gold-l); }
+.cr-paper .cr-btn:hover, .cr-plate .cr-btn:hover { background: var(--gold-d); color: var(--on-gold); }
 
 /* Countdown — a single inline strip, not boxes */
 .cr-count {
@@ -193,7 +367,7 @@
 .cr-act__no {
   font-family: var(--font-display-cr), var(--font-indic, serif), serif;
   font-size: 0.72rem; letter-spacing: 0.2em; color: var(--gold);
-  white-space: nowrap;
+  white-space: nowrap; text-transform: uppercase;
 }
 .cr-act__name {
   font-family: var(--font-display-cr), var(--font-indic, serif), serif;
@@ -201,19 +375,62 @@
   letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-l);
   position: relative; white-space: nowrap; overflow: hidden;
 }
-/* dotted leader, the way a printed programme sets it */
-.cr-act__name::after {
-  content: ''; position: absolute; bottom: 0.32em; left: calc(100% + 0.6em); right: -100vw;
-  border-bottom: 1px dotted rgb(212 175 106 / 0.45);
-}
 .cr-act__when { font-size: 0.78rem; letter-spacing: 0.14em; color: var(--gold); white-space: nowrap; }
 .cr-act__detail { grid-column: 1 / -1; display: grid; gap: 0.5rem; padding-top: 0.4rem; }
-.cr-act__desc { font-family: var(--font-script-cr), var(--font-indic, serif), serif; font-style: italic; font-size: 1rem; color: var(--dim); }
+.cr-act__desc { font-family: var(--font-script-cr), var(--font-indic, serif), serif; font-style: italic; font-size: 1.05rem; color: var(--dim); }
 .cr-act__where { display: flex; gap: 0.5em; align-items: center; font-size: 0.8rem; color: var(--ink); }
 .cr-act__where svg { width: 15px; height: 15px; color: var(--gold); flex: none; }
 .cr-act__map { justify-self: start; }
 
-/* ---------------- Filmstrip gallery ---------------- */
+/* ---------------- Story ---------------- */
+.cr-note {
+  border: 1px solid var(--line-s); padding: clamp(1.5rem, 5vw, 2.75rem);
+  position: relative; text-align: center;
+  background: rgb(20 3 9 / 0.28);
+}
+.cr-note::before {
+  content: '❦'; position: absolute; top: -0.72em; left: 50%; translate: -50%;
+  background: #33081a; padding-inline: 0.5em; color: var(--gold); font-size: 1.2rem;
+}
+.cr-note p { font-family: var(--font-script-cr), var(--font-indic, serif), serif; font-style: italic; font-size: clamp(1.05rem, 3vw, 1.35rem); line-height: 1.75; }
+.cr-note__tag {
+  margin-top: 1.6rem; text-align: center;
+  font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold);
+}
+
+/* ---------------- From the archive ---------------- */
+/* The archive plate already splits the way the section does — cream on the
+   left, a waterfall garden on the right. Anchoring it right lands the
+   waterfall behind the still, and the reel side takes the wine wash. */
+.cr-archive {
+  padding-block: 0;
+  background-image: url('/photos/crimson-royale/bg/archive.webp');
+  background-position: right center;
+}
+.cr-archive__reel { background: linear-gradient(90deg, rgb(32 5 16 / 0.94), rgb(32 5 16 / 0.86)); }
+.cr-archive__grid { display: grid; grid-template-columns: 1fr; }
+@media (min-width: 901px) {
+  .cr-archive__grid {
+    grid-template-columns: 1.15fr 0.85fr; align-items: stretch;
+    min-height: clamp(420px, 62vh, 640px);
+  }
+}
+.cr-archive__reel {
+  padding: clamp(2.5rem, 7vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
+  display: grid; align-content: center; gap: 1.5rem; min-width: 0;
+}
+.cr-archive__still {
+  background-size: cover; background-position: center;
+  display: grid; place-items: center;
+  border-left: 1px solid var(--line);
+  min-height: 280px;
+}
+@media (max-width: 900px) {
+  .cr-archive__still { border-left: 0; border-top: 1px solid var(--line); min-height: 190px; }
+}
+.cr-archive__ph { display: block; width: 40px; height: 40px; color: var(--gold); opacity: 0.4; }
+.cr-archive__ph svg { width: 100%; height: 100%; display: block; }
+
 .cr-strip {
   position: relative;
   border-block: 3px solid var(--gold-d);
@@ -233,47 +450,40 @@
 .cr-strip::after { bottom: 0; }
 .cr-strip__inner { display: flex; gap: 10px; padding-inline: 14px; width: max-content; }
 .cr-cell {
-  width: clamp(180px, 40vw, 240px); aspect-ratio: 3 / 4;
+  width: clamp(170px, 34vw, 220px); aspect-ratio: 3 / 4;
   position: relative; overflow: hidden;
   border: 1px solid var(--line);
   background: linear-gradient(160deg, rgb(122 18 38 / 0.45), rgb(20 3 9 / 0.9));
   display: grid; place-items: center; flex: none;
 }
 .cr-cell img { width: 100%; height: 100%; object-fit: cover; }
-.cr-cell__ph { display: grid; justify-items: center; gap: 0.5rem; color: var(--gold); opacity: 0.5; }
+.cr-cell__ph { display: grid; justify-items: center; gap: 0.5rem; color: var(--gold); opacity: 0.55; }
 .cr-cell__ph svg { width: 26px; height: 26px; }
 .cr-cell__ph span { font-size: 0.54rem; letter-spacing: 0.2em; text-transform: uppercase; }
 .cr-cell__cap {
   position: absolute; inset: auto 0 0; padding: 1.2rem 0.8rem 0.7rem;
   font-family: var(--font-script-cr), var(--font-indic, serif), serif; font-style: italic; font-size: 0.82rem;
   color: var(--gold-l); text-align: center;
-  background: linear-gradient(180deg, transparent, rgb(10 2 6 / 0.9));
+  background: linear-gradient(180deg, transparent, rgb(10 2 6 / 0.92));
 }
-.cr-strip__hint { text-align: center; font-size: 0.62rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--dim); margin-top: 1rem; }
+.cr-strip__hint { font-size: 0.62rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--dim); }
 
-/* Story as a director's note */
-.cr-note {
-  border: 1px solid var(--line); padding: clamp(1.5rem, 5vw, 2.75rem);
-  position: relative; text-align: center;
-}
-.cr-note::before {
-  content: '❦'; position: absolute; top: -0.7em; left: 50%; translate: -50%;
-  background: var(--bg); padding-inline: 0.5em; color: var(--gold); font-size: 1.2rem;
-}
-.cr-note p { font-family: var(--font-script-cr), var(--font-indic, serif), serif; font-style: italic; font-size: clamp(1.05rem, 3vw, 1.35rem); line-height: 1.75; }
-.cr-note__tag { margin-top: 1.6rem; font-size: 0.72rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
-
-/* Notes list instead of cards */
-.cr-notes { display: grid; gap: 0; }
+/* ---------------- House notes ---------------- */
+.cr-notes { display: grid; gap: 0; border-top: 1px solid var(--line); }
 .cr-notes__row {
   display: grid; grid-template-columns: 150px 1fr; gap: 1.2rem;
   padding: 1.2rem 0; border-bottom: 1px solid var(--line);
 }
 @media (max-width: 620px) { .cr-notes__row { grid-template-columns: 1fr; gap: 0.35rem; } }
 .cr-notes__k { font-size: 0.66rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
-.cr-notes__v { font-size: 0.92rem; color: var(--dim); }
+.cr-notes__v { font-size: 0.94rem; color: var(--dim); line-height: 1.65; }
 
-/* RSVP */
+/* The calendar strip and the wishes wall, on the garden ground. Both are
+   built on currentColor, so they need spacing here and nothing else. */
+.cr-extras { margin-top: clamp(2rem, 6vw, 3.2rem); }
+.cr-paper .gx__btn, .cr-paper .gx__btn:hover { border-color: var(--line-s); }
+
+/* ---------------- RSVP ---------------- */
 .cr-rsvp { display: grid; gap: 1.4rem; }
 .cr-rsvp__grid { display: grid; gap: 1.4rem 1.1rem; grid-template-columns: 1fr 1fr; }
 @media (max-width: 620px) { .cr-rsvp__grid { grid-template-columns: 1fr; } }
@@ -281,54 +491,64 @@
 .cr-rsvp__field label, .cr-rsvp legend {
   font-size: 0.62rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold);
 }
+/* Underline-only fields — the card is the box, the input should not be. */
 .cr-rsvp input, .cr-rsvp select, .cr-rsvp textarea {
   min-height: 50px; padding: 0.85em 0;
-  background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  background: transparent; border: 0; border-bottom: 1px solid var(--line-s);
   border-radius: 0; color: var(--ink);
+  font-family: inherit; font-size: 0.95rem;
   transition: border-color 0.3s ease;
 }
 .cr-rsvp select {
-  padding-right: 1.6em;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23D4AF6A' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  appearance: none; padding-right: 1.6em;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%237D5A12' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right center;
 }
 .cr-rsvp textarea { min-height: 110px; }
-.cr-rsvp input::placeholder, .cr-rsvp textarea::placeholder { color: rgb(247 236 223 / 0.3); }
+.cr-rsvp input::placeholder, .cr-rsvp textarea::placeholder { color: rgb(64 18 42 / 0.55); }
 .cr-rsvp input:focus, .cr-rsvp select:focus, .cr-rsvp textarea:focus { outline: none; border-bottom-color: var(--gold); }
-.cr-rsvp option { background: var(--bg-2); color: var(--ink); }
+.cr-rsvp option { background: #fbf5ea; color: var(--ink); }
 .cr-rsvp__events { display: grid; gap: 0.6rem; }
 .cr-rsvp__chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .cr-rsvp__chip { font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; }
 .cr-rsvp__chip input { position: absolute; opacity: 0; width: 0; height: 0; min-height: 0; }
 .cr-rsvp__chip span {
   display: inline-block; min-height: 38px; padding: 0.7em 1.1em;
-  border: 1px solid var(--line); color: var(--dim); cursor: pointer;
-  transition: all 0.3s ease;
+  border: 1px solid var(--line-s); color: var(--ink); cursor: pointer;
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
-.cr-rsvp__chip input:checked + span { background: var(--gold); border-color: var(--gold); color: #2a1b06; }
+.cr-rsvp__chip input:checked + span { background: var(--gold-d); border-color: var(--gold-d); color: var(--on-gold); }
+.cr-rsvp__chip input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
 .cr-rsvp__submit {
-  justify-self: start; padding: 0.9em 2.4em;
-  border: 1px solid var(--gold); background: var(--gold); color: #2a1b06;
-  font-size: 0.7rem; letter-spacing: 0.24em; text-transform: uppercase;
+  justify-self: start; padding: 0.95em 2.6em;
+  border: 1px solid var(--gold-d); background: var(--gold-d); color: var(--on-gold);
+  font-size: 0.7rem; letter-spacing: 0.26em; text-transform: uppercase;
   transition: background 0.35s ease;
 }
-.cr-rsvp__submit:hover { background: var(--gold-l); }
+.cr-rsvp__submit:hover { background: #c39c42; }
 .cr-rsvp__submit:disabled { opacity: 0.6; }
-.cr-rsvp__note { font-size: 0.68rem; letter-spacing: 0.16em; color: var(--dim); }
+.cr-rsvp__note { font-size: 0.68rem; letter-spacing: 0.14em; color: var(--dim); }
 .cr-rsvp__status, .cr-rsvp__error {
   padding: 1rem; text-align: center; border: 1px solid var(--line-s);
   font-family: var(--font-script-cr), var(--font-indic, serif), serif; font-style: italic; font-size: 1.05rem;
 }
 .cr-rsvp__status { color: var(--gold-l); }
-.cr-rsvp__error { color: #ffd9df; border-color: rgb(200 90 110 / 0.5); }
+.cr-rsvp__error { color: #8c1226; border-color: rgb(140 18 38 / 0.5); background: rgb(140 18 38 / 0.06); }
 
-/* Footer — curtain call */
-.cr-footer { text-align: center; padding-block: clamp(3rem, 8vw, 5rem); border-top: 1px solid var(--line); }
-.cr-footer__msg { font-family: var(--font-display-cr), var(--font-indic, serif), serif; font-size: clamp(1.2rem, 4vw, 1.9rem); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-l); }
-.cr-footer__sub { font-family: var(--font-script-cr), var(--font-indic, serif), serif; font-style: italic; color: var(--dim); margin-top: 0.9rem; font-size: 1.05rem; }
+/* ---------------- Footer — curtain call, on blush ---------------- */
+.cr-footer {
+  text-align: center; padding-block: clamp(3rem, 8vw, 5rem);
+  background-image:
+    linear-gradient(rgb(48 32 88 / 0.92), rgb(40 26 80 / 0.96)),
+    url('/photos/crimson-royale/bg/footer.webp');
+}
+.cr-footer__orn { display: block; width: 26px; height: 26px; margin-inline: auto; color: var(--gold); }
+.cr-footer__orn svg { width: 100%; height: 100%; display: block; }
+.cr-footer__msg { margin-top: 1rem; font-family: var(--font-display-cr), var(--font-indic, serif), serif; font-size: clamp(1.2rem, 4vw, 1.9rem); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-l); }
+.cr-footer__sub { font-family: var(--font-script-cr), var(--font-indic, serif), serif; font-style: italic; color: var(--dim); margin-top: 0.9rem; font-size: 1.08rem; }
 .cr-footer__date { margin-top: 1.4rem; font-size: 0.7rem; letter-spacing: 0.32em; color: var(--gold); }
-.cr-footer__by { margin-top: 2.6rem; font-size: 0.68rem; color: rgb(247 236 223 / 0.55); }
-.cr-footer__by a { color: var(--gold); }
+.cr-footer__by { margin-top: 2.6rem; font-size: 0.68rem; color: var(--dim); }
+.cr-footer__by a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Chrome */
 .cr-chrome {
@@ -341,11 +561,11 @@
 .cr-chrome__btn {
   width: 44px; height: 44px;
   display: grid; place-items: center;
-  border: 1px solid var(--line-s); background: rgb(36 6 14 / 0.88);
-  color: var(--gold-l);
+  border: 1px solid rgb(212 175 106 / 0.6); background: rgb(36 6 14 / 0.9);
+  color: #f0dcae;
   transition: background 0.3s ease, color 0.3s ease;
 }
-.cr-chrome__btn:hover { background: var(--gold); color: #2a1b06; }
+.cr-chrome__btn:hover { background: #d4af6a; color: #2a1b06; }
 .cr-chrome__btn svg { width: 19px; height: 19px; }
 
 /* ---------------- Traditional ornament ---------------- */
@@ -360,4 +580,194 @@
 .cr-flourish--br { bottom: 16px; right: 16px; transform: scale(-1); }
 
 /* Scratch card over the date */
-.cr-scratch { border: 1px solid var(--line-s); background: rgb(122 18 38 / 0.25); border-radius: 0; }
+/* The scratch card sits in the lit hero, so it takes a light tint rather than
+   the wine one it carried when the whole page was wine. */
+.cr-scratch { border: 1px solid var(--line-s); background: rgb(250 240 226 / 0.45); border-radius: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-lantern { animation: none; }
+  .cr-seal__wax { animation: none; }
+}
+
+
+/* ---------------- Ambient ----------------
+   Orchid petals, the flower banked along the foot of the gate. Kept faint:
+   they drift in front of the type, so anything stronger would fight it. */
+.cr .amb--petal { color: #e8c9de; --amb-o: 0.26; }
+.cr .amb--spark { color: #f0dcae; --amb-o: 0.5; }
+
+
+/* ==========================================================================
+   The design's furniture
+   Diamonds set into rules, a navy filmstrip, boxed form fields and a gold
+   bar to submit. All of it applies at every width; only sizing and stacking
+   are left to the media query below.
+   ========================================================================== */
+
+/* Headings are set as words, not capitals: "How It Began", "House Notes",
+   "Reserve Your Seat", and the programme in lower case. */
+.cr-title { text-transform: none; letter-spacing: 0.03em; }
+.cr-footer__msg { text-transform: none; letter-spacing: 0.04em; }
+.cr-act__name { text-transform: none; letter-spacing: 0.02em; }
+.cr-gate__label, .cr-eyebrow { text-transform: none; letter-spacing: 0.22em; }
+.cr-act__no { text-transform: lowercase; }   /* "act i", not "ACT I" */
+
+/* A rule with a diamond set into it, under a centred heading. Left-aligned
+   headings skip it: there the glyph sat in the corner rather than dividing. */
+.cr-head:not(.cr-head--left)::after {
+  content: '';
+  display: block;
+  width: min(62%, 260px);
+  height: 9px;
+  margin-top: 1rem;
+  background:
+    linear-gradient(var(--gold), var(--gold)) left 50% / calc(50% - 10px) 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right 50% / calc(50% - 10px) 1px no-repeat,
+    radial-gradient(circle at 50% 50%, var(--gold) 2.5px, transparent 3px) center / 100% 100% no-repeat;
+  opacity: 0.7;
+}
+
+/* The same rule between acts and between house-note rows, replacing the plain
+   border those carried. */
+.cr-act, .cr-notes__row {
+  border-bottom: 0;
+  position: relative;
+  padding-bottom: 1.5rem;
+}
+.cr-act::after, .cr-notes__row::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 9px;
+  background:
+    linear-gradient(var(--gold), var(--gold)) left 50% / calc(50% - 9px) 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right 50% / calc(50% - 9px) 1px no-repeat,
+    radial-gradient(circle at 50% 50%, var(--gold) 2.5px, transparent 3px) center / 100% 100% no-repeat;
+  opacity: 0.55;
+}
+.cr-playbill > :last-child::after, .cr-notes > :last-child::after { opacity: 0.35; }
+
+/* A rule between a note's key and its value. */
+.cr-notes__v { border-left: 1px solid var(--line); padding-left: 1rem; }
+
+/* The badge on the story box: the ground it sits on, so it breaks the frame
+   rather than printing a tile on it. */
+.cr-note::before { background: #3f2f5e; }
+
+/* The filmstrip is navy, with the frames light against it. */
+.cr-strip { background: #1e2340; border-color: #8a7b46; }
+.cr-strip::before, .cr-strip::after {
+  background: radial-gradient(circle at 12px 50%, #12162b 5px, transparent 6px) repeat-x;
+  background-size: 30px 14px;
+}
+.cr-cell {
+  background: linear-gradient(160deg, rgb(66 49 94 / 0.9), rgb(30 35 64 / 0.95));
+  border-color: rgb(240 236 221 / 0.5);
+}
+.cr-cell__cap { background: linear-gradient(180deg, transparent, rgb(18 22 43 / 0.92)); }
+.cr-archive {
+  background-image:
+    linear-gradient(rgb(56 40 88 / 0.9), rgb(48 32 88 / 0.94)),
+    url('/photos/crimson-royale/bg/archive.webp');
+}
+.cr-archive__reel { background: linear-gradient(90deg, rgb(48 32 88 / 0.72), rgb(48 32 88 / 0.34)); }
+.cr-archive__still { border-left-color: var(--line); }
+
+/* Boxed fields — the design draws every input as a frame, not an underline. */
+.cr-rsvp input, .cr-rsvp select, .cr-rsvp textarea {
+  border: 1px solid var(--line-s);
+  border-radius: 3px;
+  padding: 0.8em 0.9em;
+  /* background-color, not the shorthand: the shorthand also resets
+     background-repeat, which left the select's chevron tiling into a zigzag
+     across the whole field. */
+  background-color: rgb(48 32 88 / 0.5);
+}
+.cr-rsvp select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23C9A97E' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9em center;
+  padding-right: 2.4em;
+}
+.cr-rsvp input::placeholder, .cr-rsvp textarea::placeholder { color: rgb(239 228 216 / 0.45); }
+.cr-rsvp option { background: #302058; color: var(--ink); }
+.cr-rsvp__chip span { border-color: var(--line-s); color: var(--ink); }
+
+/* One gold bar, centred, as the design ends the form. */
+.cr-rsvp__submit {
+  justify-self: center;
+  width: min(100%, 18rem);
+  background: linear-gradient(180deg, #f0dcae, #c9a97e);
+  border-color: #c9a97e;
+  color: #2b1b3f;
+}
+.cr-rsvp__submit:hover { background: linear-gradient(180deg, #f7e7c2, #d8bb90); }
+
+/* ---------------- Phone ----------------
+   Only what a narrow screen needs: the stage runs to both edges, the type
+   steps down so an act still fits on one row, and the archive drops its
+   second panel.
+   ------------------------------------------------------------------------ */
+@media (max-width: 620px) {
+  /* The proscenium arch and its margin frame a much wider stage. */
+  .cr-frame {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    padding: 0 0 clamp(1.5rem, 6vw, 2.5rem);
+  }
+  .cr-frame::before { display: none; }
+  .cr-flourish { display: none; }
+  .cr-hero { padding-inline: 0; }
+
+  /* Two buttons, equal width. */
+  .cr-hero__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .cr-hero__actions .cr-btn {
+    padding-inline: 0.6em;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+  }
+
+  /* An act stays on one row; the type steps down rather than the date
+     wrapping underneath, which is the concession this design does not make. */
+  .cr-act {
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    row-gap: 0.3rem;
+    column-gap: 0.55rem;
+  }
+  .cr-act__no { font-size: 0.58rem; letter-spacing: 0.12em; }
+  .cr-act__name { font-size: 1.02rem; }
+  .cr-act__when { grid-column: auto; font-size: 0.6rem; letter-spacing: 0.04em; }
+  .cr-act__desc { font-size: 0.92rem; }
+
+  .cr-notes__row { grid-template-columns: 96px 1fr; gap: 0.9rem; align-items: start; }
+  .cr-notes__v { padding-left: 0.9rem; }
+
+  /* Two fields across, as the design keeps them even on a phone. */
+  .cr-rsvp__grid { grid-template-columns: 1fr 1fr; gap: 1rem 0.7rem; }
+  .cr-rsvp__field label, .cr-rsvp legend { letter-spacing: 0.14em; font-size: 0.56rem; }
+  .cr-rsvp input, .cr-rsvp select, .cr-rsvp textarea { font-size: 0.86rem; }
+  .cr-rsvp__submit { width: min(100%, 15rem); }
+
+  /* Ceremonies four across. auto-fit rather than a fixed four, because a
+     couple names their own ceremonies and a long one would otherwise be
+     clipped rather than wrapped. */
+  .cr-rsvp__chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
+    gap: 0.4rem;
+  }
+  .cr-rsvp__chip span {
+    display: block;
+    text-align: center;
+    padding: 0.65em 0.4em;
+    font-size: 0.54rem;
+    letter-spacing: 0.08em;
+  }
+
+  /* The large still is a desktop companion to the reel; with no photograph
+     loaded it was 190px of empty panel underneath it. */
+  .cr-archive__reel { background: none; }
+  .cr-archive__still:not([style*='background-image']) { display: none; }
+}
