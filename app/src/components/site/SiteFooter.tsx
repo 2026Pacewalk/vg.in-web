@@ -47,6 +47,7 @@ export function SiteFooter() {
               <li><Link href="/about">About VideoGiri</Link></li>
               <li><Link href="/faq">FAQs</Link></li>
               <li><Link href="/contact">Contact</Link></li>
+              <li><Link href="/affiliate">Become an affiliate</Link></li>
               <li><Link href="/login">Log in</Link></li>
             </ul>
           </div>
@@ -69,7 +70,12 @@ export function SiteFooter() {
 
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} VideoGiri, powered by Pacewalk. All rights reserved.</span>
-          <span>Made with care in Punjab.</span>
+          <nav className="footer-legal" aria-label="Policies">
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/refund">Refunds</Link>
+            <Link href="/shipping">Shipping &amp; Delivery</Link>
+          </nav>
         </div>
       </div>
     </footer>

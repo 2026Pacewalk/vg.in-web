@@ -2,14 +2,24 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TemplateGallery } from '@/components/site/TemplateGallery';
 import { TEMPLATES } from '@/lib/templates';
+import { isOccasion } from '@/lib/occasions';
 
 export const metadata: Metadata = {
-  title: 'Wedding Invitation Website Templates',
+  title: 'Invitation Website Templates',
   description:
-    'Browse VideoGiri wedding invitation website templates — Hindu, Sikh, Islamic, South Indian and modern designs from ₹999. Open any template as a live demo.',
+    'Browse VideoGiri invitation website templates — weddings (Hindu, Sikh, Islamic, South Indian and modern), engagements, birthdays, anniversaries, housewarmings and baby showers. Open any template as a live demo.',
 };
 
-export default function TemplatesPage() {
+interface Props {
+  searchParams: Promise<{ occasion?: string }>;
+}
+
+export default async function TemplatesPage({ searchParams }: Props) {
+  // `?occasion=birthday` opens the gallery on that invitation type, so links
+  // from the home page and elsewhere land on the right designs.
+  const { occasion } = await searchParams;
+  const initialOccasion = isOccasion(occasion) ? occasion : 'all';
+
   return (
     <>
       <section className="page-head paper-grain">
@@ -25,7 +35,7 @@ export default function TemplatesPage() {
 
       <section className="section" style={{ paddingTop: 'var(--sp-5)' }}>
         <div className="wrap">
-          <TemplateGallery templates={TEMPLATES} />
+          <TemplateGallery templates={TEMPLATES} initialOccasion={initialOccasion} />
         </div>
       </section>
 

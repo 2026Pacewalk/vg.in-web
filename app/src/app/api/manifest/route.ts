@@ -1,4 +1,5 @@
-import { loadInvitation } from '@/lib/invitation';
+import { loadInvitation, hiddenAfterCelebration } from '@/lib/invitation';
+import { displayNames, templateOccasion } from '@/lib/occasions';
 import { getTemplate } from '@/lib/templates';
 
 export const runtime = 'nodejs';
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
   if (preview) {
     const t = getTemplate(preview);
     if (t) {
-      name = `${t.demo.a} & ${t.demo.b}`;
+      name = displayNames({ ...t.demo, occasion: templateOccasion(t) });
       short = t.demo.a;
       description = `${t.demo.human} · ${t.demo.venue}, ${t.demo.city}`;
       theme = t.card.bg;
@@ -60,9 +61,14 @@ export async function GET(request: Request) {
         name = 'A private invitation';
         short = 'Invitation';
         description = 'This invitation is protected by a passcode.';
+      } else if (await hiddenAfterCelebration(loaded)) {
+        // Gone private after the celebration: nothing about the hosts here either.
+        name = 'A private invitation';
+        short = 'Invitation';
+        description = 'This celebration has passed.';
       } else {
         const c = loaded.invitation.content;
-        name = `${c.a} & ${c.b}`;
+        name = displayNames(c);
         short = c.a;
         description = `${c.human} · ${c.venue}, ${c.city}`;
       }

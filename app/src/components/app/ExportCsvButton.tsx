@@ -9,7 +9,7 @@ function cell(value: unknown): string {
   return `"${s.replace(/"/g, '""')}"`;
 }
 
-const HEADERS = ['Name', 'Phone', 'Attending', 'Guests', 'Ceremonies', 'Message', 'Received'];
+const HEADERS = ['Name', 'Phone', 'Email', 'Attending', 'Guests', 'Ceremonies', 'Message', 'Received'];
 
 export function ExportCsvButton({ rows, filename }: { rows: RsvpRow[]; filename: string }) {
   function download() {
@@ -19,6 +19,7 @@ export function ExportCsvButton({ rows, filename }: { rows: RsvpRow[]; filename:
         [
           cell(r.name),
           cell(r.phone),
+          cell(r.email),
           cell(r.attending === 'yes' ? 'Yes' : 'No'),
           cell(r.guests),
           cell(r.events.join('; ')),

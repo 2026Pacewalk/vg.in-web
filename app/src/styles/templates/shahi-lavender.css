@@ -1,0 +1,711 @@
+/* ==========================================================================
+   Shahi Lavender — a lakeside palace in lavender and ivory
+   Signature: two palace doors swing open onto the lake; the families are set
+   under the names; the date sits in a heart-shaped card; ceremonies and
+   details run three across in soft circles.
+
+   Built from the design's own artwork — every plate and cut-out here is the
+   design owner's upload. Colours are sampled from a full-resolution export of
+   the design: plum ink #6c4c83, lavender paper #ece3f1.
+   ========================================================================== */
+
+.sl {
+  --paper: #ece3f1;
+  --ink: #5c4272;       /* headings */
+  --body: #56465f;      /* running text */
+  --soft: #6e5a7e;      /* captions and small labels */
+  --plum: #6f4f86;
+  --plum-d: #58396e;
+  --line: rgb(111 79 134 / 0.3);
+  --cream: #fff8ee;
+
+  background: var(--paper);
+  color: var(--body);
+  font-family: var(--font-serif-sl), var(--font-indic, serif), serif;
+  font-size: 1.05rem;
+}
+
+.sl-sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------------- Shared furniture ---------------- */
+.sl-deco {
+  position: absolute; z-index: 2; height: auto;
+  pointer-events: none; user-select: none;
+}
+
+.sl-rule {
+  display: flex; align-items: center; justify-content: center; gap: 0.7rem;
+  margin: 0.7rem auto 1.3rem; color: var(--plum);
+}
+.sl-rule::before, .sl-rule::after {
+  content: ''; width: min(84px, 20vw); height: 1px; background: var(--line);
+}
+.sl-rule i { font-style: normal; font-size: 0.78rem; line-height: 1; }
+.sl-rule--light { color: #fff3e4; }
+.sl-rule--light::before, .sl-rule--light::after { background: rgb(255 243 228 / 0.55); }
+
+.sl-sprig { display: block; width: 92px; height: 26px; margin: 0.6rem auto; color: #8a6aa2; }
+.sl-sprig--wide { width: 120px; }
+.sl-sprig--sm { width: 64px; height: 18px; margin-top: 0.3rem; }
+
+.sl-dot { display: block; color: var(--plum); font-size: 0.7rem; line-height: 1; }
+.sl-dot--light { color: #fff3e4; }
+
+.sl-script {
+  font-family: var(--font-script-sl), var(--font-indic, serif), cursive;
+  font-weight: 400; line-height: 1.05;
+  font-size: clamp(2.9rem, 11vw, 4.8rem);
+  color: var(--ink);
+  margin: 0;
+}
+.sl-script--rsvp { letter-spacing: 0.04em; }
+/* The longest heading: at the shared size it ran the full width of a tablet
+   and into the corner spray. */
+.sl-moments .sl-script { font-size: clamp(2.5rem, 8.4vw, 4.4rem); }
+.sl-sub { color: var(--soft); letter-spacing: 0.14em; font-size: clamp(1rem, 3.6vw, 1.2rem); margin: 0; }
+.sl-lead { color: var(--plum); font-style: italic; font-size: clamp(1.15rem, 4.4vw, 1.5rem); margin: 0; }
+.sl-hashtag { color: var(--plum); letter-spacing: 0.12em; font-size: 1.05rem; margin: 0; }
+
+.sl-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6em;
+  padding: 0.8em 2.3em; border: 0; border-radius: 999px;
+  background: linear-gradient(180deg, #8666a0, #6b4c82);
+  color: #fff; cursor: pointer;
+  font-family: var(--font-serif-sl), serif; font-size: 1.12rem; letter-spacing: 0.08em;
+  box-shadow: 0 10px 24px rgb(92 64 118 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.25);
+  transition: transform 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
+}
+.sl-pill:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgb(92 64 118 / 0.36); }
+.sl-pill:focus-visible { outline: 2px solid var(--plum-d); outline-offset: 3px; }
+.sl-pill--caps { text-transform: uppercase; letter-spacing: 0.16em; font-size: 1rem; }
+.sl-pill svg { width: 1.15em; height: 1.15em; }
+
+/* ---------------- Gate: palace doors ---------------- */
+.sl-gate {
+  position: fixed; inset: 0; z-index: 60; overflow: hidden;
+  /* Behind the doors is the lake, so swinging them open reveals the hero. */
+  background: #e6dbee url('/photos/shahi-lavender/hero.webp') center / cover no-repeat;
+  perspective: 1500px;
+  transition: opacity 0.9s ease 1.2s, visibility 0s linear 2.1s;
+}
+.sl-gate[data-open='true'] { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.sl-door {
+  position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; z-index: 1;
+  backface-visibility: hidden;
+  transition: transform 1.7s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.sl-door--l { left: 0; transform-origin: left center; }
+.sl-door--r { right: 0; transform-origin: right center; }
+.sl-door__plate {
+  position: absolute; top: 0; bottom: 0; width: 200%;
+  background: url('/photos/shahi-lavender/gate.webp') center / cover no-repeat;
+}
+.sl-door--l .sl-door__plate { left: 0; }
+.sl-door--r .sl-door__plate { right: 0; }
+.sl-gate[data-open='true'] .sl-door--l { transform: rotateY(-80deg); }
+.sl-gate[data-open='true'] .sl-door--r { transform: rotateY(80deg); }
+
+.sl-deco--gate-tl { top: -3%; left: -5%; width: clamp(170px, 34vw, 430px); }
+.sl-deco--gate-tr { top: -3%; right: -5%; width: clamp(170px, 34vw, 430px); transform: scaleX(-1); }
+.sl-deco--gate-bl { bottom: 0; left: -2%; width: clamp(96px, 17vw, 230px); }
+.sl-deco--gate-br { bottom: 0; right: -2%; width: clamp(96px, 17vw, 230px); }
+.sl-gate[data-open='true'] .sl-deco { opacity: 0; transition: opacity 0.6s ease; }
+
+.sl-gate__stage {
+  position: absolute; inset: 0; z-index: 4;
+  display: grid; align-content: start; justify-items: center; text-align: center;
+  padding: clamp(5rem, 20vh, 11rem) 1.5rem 2rem;
+  transition: opacity 0.5s ease, transform 0.8s ease;
+}
+.sl-gate[data-open='true'] .sl-gate__stage { opacity: 0; transform: translateY(-16px); }
+.sl-gate__lead { margin: 0.2rem 0 0; color: var(--plum); letter-spacing: 0.1em; font-size: clamp(1.02rem, 3.8vw, 1.3rem); }
+.sl-gate__names {
+  margin: 0;
+  font-family: var(--font-script-sl), var(--font-indic, serif), cursive;
+  font-size: clamp(3rem, 12.5vw, 5.4rem); line-height: 1.1;
+  color: var(--ink);
+  text-shadow: 0 2px 16px rgb(255 255 255 / 0.7);
+}
+.sl-gate__stage .sl-pill { margin-top: clamp(1.4rem, 7vh, 3.4rem); }
+.sl-gate__stage .sl-dot { margin-top: 0.8rem; }
+
+/* ---------------- Hero: the lake ---------------- */
+.sl-hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  min-height: 100svh;
+  display: grid; place-items: center; text-align: center;
+  padding: clamp(4rem, 12vh, 6rem) 1.25rem clamp(8rem, 22vw, 13rem);
+  background: #b9a4c8 url('/photos/shahi-lavender/hero.webp') center / cover no-repeat;
+  color: var(--cream);
+}
+/* A plum wash behind the type only. The lake is a mid-tone, and cream script
+   straight on it would not hold; the wash darkens the middle and leaves the
+   mountains and the water plainly readable at the edges. */
+.sl-hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(62% 58% at 50% 46%, rgb(56 36 76 / 0.55), rgb(56 36 76 / 0.2) 72%, transparent);
+}
+.sl-hero__inner { position: relative; z-index: 3; display: grid; justify-items: center; max-width: 720px; }
+.sl-hero__lead {
+  margin: 0.3rem 0 0; font-style: italic; letter-spacing: 0.06em;
+  font-size: clamp(1.2rem, 4.6vw, 1.7rem);
+  text-shadow: 0 2px 12px rgb(40 24 56 / 0.6);
+}
+.sl-hero__name {
+  margin: 0;
+  font-family: var(--font-script-sl), var(--font-indic, serif), cursive;
+  font-size: clamp(3.6rem, 16vw, 7rem); line-height: 1;
+  /* The names are painted by their own background, so a pseudo-element halo
+     would sit on top of the lettering and grey it out. The halo is a second
+     background layer instead, under the gradient and clipped to the box.
+     The top layer is a narrow band of light, parked off to the side until
+     the shimmer animation below sweeps it across the lettering. */
+  background-image:
+    linear-gradient(105deg, rgb(255 255 255 / 0) 42%, rgb(255 255 255 / 0.9) 50%, rgb(255 255 255 / 0) 58%),
+    linear-gradient(180deg, #fffaf0 20%, #f3dcae 100%),
+    radial-gradient(closest-side, rgb(56 36 76 / 0.62), rgb(56 36 76 / 0.6) 70%, rgb(56 36 76 / 0));
+  background-size: 250% 100%, 100% 100%, 100% 100%;
+  background-position: 160% 0, 0 0, 0 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text, text, border-box; background-clip: text, text, border-box; color: transparent;
+  padding: 0.12em 0.7em;
+}
+.sl-hero__amp {
+  margin: 0.2rem 0;
+  font-family: var(--font-script-sl), serif;
+  font-size: clamp(2rem, 8vw, 3rem); line-height: 1; color: #f6e2b8;
+  text-shadow: 0 2px 10px rgb(40 24 56 / 0.55);
+}
+.sl-hero__host {
+  margin: 0.2rem 0 0.4rem; display: grid;
+  font-style: italic; font-size: clamp(0.98rem, 3.6vw, 1.2rem); line-height: 1.35;
+  color: #fff6e8;
+  text-shadow: 0 1px 8px rgb(40 24 56 / 0.85), 0 0 2px rgb(40 24 56 / 0.6);
+}
+/* A soft plum halo behind each line of type. Solved against the plate: over
+   the brightest tenth of the lake, 0.57 behind the text is the least that holds
+   the families' lines at 4.5:1 and the names at 3:1 — where a single wash
+   across the scene would have needed 0.7, dimming the lake the design is built
+   on. The core sits at 0.62 for margin and stacks on the wash above; it holds
+   out to 70% of the halo and then feathers, so the lines read as one glow
+   rather than a stack of ovals. */
+.sl-hero__lead, .sl-hero__amp, .sl-hero__host {
+  position: relative;
+  isolation: isolate;
+}
+.sl-hero__lead::before, .sl-hero__amp::before, .sl-hero__host::before {
+  content: '';
+  position: absolute; z-index: -1;
+  inset: -0.45em -2em;
+  background: radial-gradient(closest-side, rgb(56 36 76 / 0.62), rgb(56 36 76 / 0.6) 70%, rgb(56 36 76 / 0));
+  pointer-events: none;
+}
+
+.sl-hero__scroll {
+  position: absolute; left: 50%; bottom: clamp(3.4rem, 10vw, 6rem); translate: -50% 0; z-index: 4;
+  display: grid; justify-items: center; gap: 0.3rem;
+  color: #fff3e4; text-transform: uppercase; letter-spacing: 0.22em; font-size: 0.72rem;
+  text-shadow: 0 1px 8px rgb(40 24 56 / 0.7);
+}
+.sl-hero__chev {
+  width: 9px; height: 9px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  rotate: 45deg; animation: sl-bob 2.2s ease-in-out infinite;
+}
+@keyframes sl-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 4px; } }
+.sl-hero__rail { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: auto; z-index: 2; }
+
+.sl-deco--hero-tl { top: 0; left: 0; width: clamp(140px, 28vw, 380px); }
+.sl-deco--hero-tr { top: 0; right: 0; width: clamp(140px, 28vw, 380px); }
+.sl-deco--hero-bl { bottom: 2%; left: -3%; width: clamp(130px, 26vw, 380px); z-index: 3; }
+.sl-deco--hero-br { bottom: 2%; right: -3%; width: clamp(110px, 21vw, 300px); z-index: 3; }
+
+/* ---------------- Us: the couple on the terrace ---------------- */
+.sl-story {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: #e9dff0 url('/photos/shahi-lavender/story.webp') center / cover no-repeat;
+  padding-top: clamp(4rem, 10vw, 7rem);
+}
+.sl-story::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, rgb(240 233 246 / 0.05) 0%, rgb(240 233 246 / 0.72) 46%, rgb(240 233 246 / 0.88) 100%);
+}
+.sl-deco--story-tl { top: 0; left: 0; width: clamp(180px, 34vw, 460px); z-index: 1; }
+.sl-story__grid {
+  position: relative; z-index: 2;
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; align-items: end;
+  min-height: clamp(520px, 62vw, 700px);
+}
+.sl-story__art { position: relative; align-self: end; }
+.sl-story__couple { display: block; width: min(100%, 520px); height: auto; margin-left: auto; }
+.sl-story__lanterns { position: absolute; right: -8%; bottom: 4%; width: clamp(80px, 13vw, 150px); height: auto; }
+.sl-story__text {
+  align-self: center; text-align: center;
+  padding: 0 clamp(1.25rem, 4vw, 3rem) clamp(4rem, 8vw, 6rem);
+}
+.sl-story__p {
+  margin: 0 auto 1rem; max-width: 34ch;
+  font-size: clamp(1.08rem, 2vw, 1.3rem); line-height: 1.6; color: var(--body);
+}
+.sl-story__ledge { position: relative; z-index: 3; display: block; width: 100%; height: auto; margin-top: -2px; }
+
+/* ---------------- Paper sections ---------------- */
+.sl-paper {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: var(--paper) url('/photos/shahi-lavender/paper.webp') center / cover no-repeat;
+  padding: clamp(3.6rem, 9vw, 6.2rem) 1.25rem;
+  text-align: center;
+}
+.sl-paper > :not(.sl-deco):not(.sl-aside) { position: relative; z-index: 3; }
+/* The sprays are cut from hanging artwork, so each has a flat top edge. The top
+   ones hang from the section edge itself, where that cut is hidden; the bottom
+   ones fade it out instead of showing a hard line across the petals. */
+.sl-deco--paper-tl { top: 0; left: -3%; width: clamp(96px, 16vw, 260px); }
+.sl-deco--paper-tr { top: 0; right: -3%; width: clamp(96px, 16vw, 260px); transform: scaleX(-1); }
+/* Kept below the three-up row: higher up it sat on the first column's text. */
+.sl-deco--paper-bl { bottom: -4%; left: -3%; width: clamp(90px, 14vw, 220px); transform: scaleX(-1); }
+.sl-deco--paper-br { bottom: 0; right: -3%; width: clamp(110px, 20vw, 260px); }
+.sl-deco--paper-bl, .sl-deco--paper-br, .sl-deco--foot-br {
+  -webkit-mask-image: linear-gradient(transparent, #000 35%);
+  mask-image: linear-gradient(transparent, #000 35%);
+}
+
+/* The heart card */
+.sl-heart {
+  width: min(100%, 380px); aspect-ratio: 490 / 414; margin: 0.4rem auto 1.8rem;
+  background: url('/photos/shahi-lavender/heart.webp') center / contain no-repeat;
+  display: grid; align-content: start; justify-items: center;
+  /* Measured on the artwork: the outline dips to 18% of the height at the
+     notch, and is still 56% wide at 75%. A top pad of 20% of the heart's own
+     width starts the text at 24% of the height, clear of the notch, and ends
+     the sprig inside the wide part of the heart. Percentage padding resolves
+     against the section, not the heart, so the heart's width is spelled out. */
+  padding: calc(min(100%, 380px) * 0.2) calc(min(100%, 380px) * 0.14) 0;
+  filter: drop-shadow(0 14px 26px rgb(92 64 118 / 0.18));
+}
+.sl-heart p { margin: 0; }
+.sl-heart__lead { font-style: italic; color: var(--plum); font-size: clamp(1.02rem, 3.8vw, 1.25rem); }
+.sl-heart__date { font-weight: 600; color: var(--ink); font-size: clamp(1.3rem, 5.2vw, 1.7rem); letter-spacing: 0.03em; margin-top: 0.2rem !important; }
+.sl-heart__day { color: var(--body); font-size: clamp(1rem, 3.6vw, 1.2rem); margin-top: 0.1rem !important; }
+.sl-heart__time { color: var(--body); letter-spacing: 0.06em; font-size: clamp(0.92rem, 3.2vw, 1.05rem); }
+.sl-couple-line {
+  margin: 1.2rem 0 0; display: flex; justify-content: center; align-items: center; gap: 0.9rem;
+  color: var(--ink); letter-spacing: 0.1em; font-size: 1.1rem;
+}
+.sl-couple-line i { font-style: normal; font-size: 0.62rem; color: var(--plum); }
+
+/* Moments to remember */
+.sl-frames {
+  max-width: 900px; margin: 2rem auto 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 3.4vw, 1.8rem);
+}
+.sl-frame { margin: 0; }
+.sl-frame__img {
+  aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden;
+  border: 3px solid #fdfaf6;
+  background: linear-gradient(150deg, #efe6f4, #dccde7);
+  box-shadow: 0 10px 26px rgb(92 64 118 / 0.16);
+  display: grid; place-items: center;
+  position: relative;
+}
+/* Pinned to the frame: as a grid item its percentage height did not resolve
+   against the aspect-ratio box, so the photo kept its own proportions and
+   hung off the bottom of the frame. */
+.sl-frame__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sl-frame__ph { display: block; width: 30px; height: 30px; color: var(--plum); opacity: 0.55; }
+.sl-frame__ph svg { width: 100%; height: 100%; display: block; }
+.sl-frame__cap {
+  margin-top: 0.7rem; display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+  color: var(--soft); letter-spacing: 0.08em; font-size: clamp(0.9rem, 3vw, 1.05rem);
+}
+.sl-frame__cap::before, .sl-frame__cap::after {
+  content: '♥'; font-size: 0.55rem; color: var(--plum);
+  padding-inline: 0.2rem; border-bottom: 1px solid var(--line);
+}
+
+/* Schedule and details: three across */
+.sl-trio {
+  max-width: 940px; margin: 2.2rem auto 0;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: clamp(0.7rem, 3vw, 2.2rem);
+}
+.sl-trio__item { display: grid; justify-items: center; align-content: start; }
+.sl-badge {
+  position: relative;
+  width: clamp(86px, 22vw, 136px); aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 38%, #fcf8fe, #ebe1f1);
+  box-shadow: 0 8px 20px rgb(92 64 118 / 0.14), inset 0 0 0 1px rgb(111 79 134 / 0.12);
+  color: var(--plum);
+}
+.sl-badge > svg:first-child { width: 38%; height: 38%; margin-top: -10%; }
+.sl-badge__sprig { position: absolute; left: 50%; bottom: 12%; translate: -50% 0; width: 62%; height: auto; color: #8a6aa2; }
+.sl-trio__name {
+  margin: 0.55rem 0 0;
+  font-family: var(--font-script-sl), var(--font-indic, serif), cursive; font-weight: 400;
+  font-size: clamp(1.75rem, 6.6vw, 2.6rem); line-height: 1.1; color: var(--ink);
+}
+.sl-trio__label { margin: 0.8rem 0 0.2rem; font-weight: 500; font-size: clamp(1.02rem, 3.8vw, 1.4rem); color: var(--ink); }
+.sl-trio__time { margin: 0.1rem 0 0; color: var(--ink); letter-spacing: 0.04em; font-size: clamp(0.98rem, 3.6vw, 1.22rem); }
+.sl-trio__text { margin: 0.45rem 0 0; color: var(--body); line-height: 1.45; font-size: clamp(0.86rem, 3vw, 1.05rem); max-width: 22ch; }
+.sl-trio__where { margin: 0.3rem 0 0; font-style: italic; color: var(--soft); font-size: 0.9rem; }
+
+.sl-aside {
+  position: absolute; z-index: 1; margin: 0;
+  display: grid; justify-items: center; gap: 0.1rem;
+  font-size: 0.62rem; letter-spacing: 0.3em; line-height: 2; text-transform: uppercase;
+  color: var(--soft);
+}
+.sl-aside i { font-style: normal; color: var(--plum); font-size: 0.55rem; }
+.sl-aside--r { right: 5%; top: 10%; }
+.sl-aside--l { left: 3%; top: 62%; }
+.sl-aside--foot { right: 6%; top: 8%; }
+/* The side captions need a margin wider than the three-up row to sit in; below
+   that they landed on the Dress Code copy. */
+@media (max-width: 1100px) {
+  .sl-aside--l, .sl-aside--r { display: none; }
+  /* Same margin problem for the schedule's hanging spray and the Welcome copy. */
+  .sl-schedule .sl-deco--paper-bl { display: none; }
+}
+
+.sl-extras { max-width: 900px; margin: 2.4rem auto 0; text-align: left; color: var(--ink); }
+
+/* RSVP */
+.sl-rsvp-card { max-width: 780px; margin: 1.8rem auto 0; text-align: left; }
+.sl-rsvp { display: grid; gap: 1.1rem; }
+.sl-rsvp__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1rem; }
+.sl-rsvp__field { display: grid; gap: 0.4rem; }
+.sl-rsvp__field label, .sl-rsvp legend {
+  font-weight: 600; color: var(--ink); font-size: 1.05rem; letter-spacing: 0.02em;
+}
+.sl-rsvp input, .sl-rsvp select, .sl-rsvp textarea {
+  min-height: 48px; padding: 0.7em 1em;
+  border: 1px solid rgb(111 79 134 / 0.32); border-radius: 10px;
+  background-color: rgb(252 249 246 / 0.9);
+  color: var(--ink); font-family: inherit; font-size: 1.02rem;
+  box-shadow: inset 0 1px 3px rgb(92 64 118 / 0.08);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.sl-rsvp input::placeholder, .sl-rsvp textarea::placeholder { color: rgb(111 79 134 / 0.62); font-style: italic; }
+.sl-rsvp input:focus, .sl-rsvp select:focus, .sl-rsvp textarea:focus {
+  outline: none; border-color: var(--plum); box-shadow: 0 0 0 3px rgb(111 79 134 / 0.18);
+}
+.sl-rsvp select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%236F4F86' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 1em center;
+  padding-right: 2.6em;
+}
+.sl-rsvp textarea { min-height: 120px; }
+.sl-rsvp option { background: #fbf8f6; color: var(--ink); }
+.sl-rsvp__events { display: grid; gap: 0.5rem; }
+.sl-rsvp__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sl-rsvp__chip { font-size: 0.95rem; }
+.sl-rsvp__chip input { position: absolute; opacity: 0; width: 0; height: 0; min-height: 0; }
+.sl-rsvp__chip span {
+  display: inline-block; padding: 0.45em 1.1em; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgb(111 79 134 / 0.36); background: rgb(252 249 246 / 0.7); color: var(--ink);
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+.sl-rsvp__chip input:checked + span { background: var(--plum); border-color: var(--plum); color: #fff; }
+.sl-rsvp__chip input:focus-visible + span { outline: 2px solid var(--plum); outline-offset: 2px; }
+.sl-rsvp__submit {
+  justify-self: center; margin-top: 0.8rem;
+  padding: 0.85em 2.6em; border: 0; border-radius: 999px;
+  background: linear-gradient(180deg, #8666a0, #6b4c82); color: #fff;
+  font-family: var(--font-serif-sl), serif; font-size: 1.05rem; letter-spacing: 0.16em; text-transform: uppercase;
+  box-shadow: 0 10px 24px rgb(92 64 118 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+.sl-rsvp__submit:hover { background: linear-gradient(180deg, #9173ab, #75558d); }
+.sl-rsvp__submit:disabled { opacity: 0.6; }
+.sl-rsvp__note { text-align: center; color: var(--soft); font-size: 0.92rem; }
+.sl-rsvp__status, .sl-rsvp__error {
+  padding: 1rem; text-align: center; border-radius: 12px;
+  border: 1px solid var(--line); background: rgb(252 249 246 / 0.75);
+  font-style: italic; font-size: 1.1rem; color: var(--ink);
+}
+.sl-rsvp__error { color: #8c2438; border-color: rgb(140 36 56 / 0.4); }
+
+/* ---------------- Footer: the terrace ---------------- */
+.sl-footer {
+  position: relative; overflow: hidden; isolation: isolate;
+  min-height: 86svh;
+  display: grid; align-content: start; justify-items: center; text-align: center;
+  padding: clamp(4.5rem, 12vw, 7rem) 1.25rem clamp(12rem, 34vw, 18rem);
+  background: #e7dcef url('/photos/shahi-lavender/footer.webp') center bottom / cover no-repeat;
+}
+.sl-footer::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(rgb(240 233 246 / 0.6), rgb(240 233 246 / 0) 58%);
+}
+.sl-footer__inner { position: relative; z-index: 3; display: grid; justify-items: center; }
+.sl-footer__msg {
+  margin: 0; max-width: 12ch;
+  font-family: var(--font-script-sl), var(--font-indic, serif), cursive;
+  font-size: clamp(2.6rem, 10vw, 4.4rem); line-height: 1.12; color: var(--ink);
+}
+.sl-footer__names { margin: 0; color: var(--ink); letter-spacing: 0.16em; font-size: clamp(1.1rem, 4vw, 1.4rem); }
+.sl-footer__by { margin: 1.3rem 0 0; color: var(--body); font-size: 1rem; max-width: 30ch; }
+.sl-footer__by a { color: var(--plum); text-decoration: underline; text-underline-offset: 3px; }
+.sl-deco--foot-tl { top: 0; left: 0; width: clamp(170px, 32vw, 440px); }
+.sl-deco--foot-bl { bottom: 8%; left: 7%; width: clamp(80px, 14vw, 180px); z-index: 3; }
+.sl-deco--foot-br { bottom: 0; right: 0; width: clamp(130px, 26vw, 340px); z-index: 3; }
+
+/* ---------------- Floating controls ---------------- */
+.sl-chrome {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50;
+  display: grid; gap: 9px;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.6s ease 1.4s, visibility 0s linear 1.4s;
+}
+.sl-chrome[data-open='true'] { opacity: 1; visibility: visible; }
+.sl-chrome__btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgb(255 255 255 / 0.88); color: var(--plum);
+  border: 1px solid rgb(111 79 134 / 0.25);
+  box-shadow: 0 6px 16px rgb(92 64 118 / 0.18);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.sl-chrome__btn:hover { background: var(--plum); color: #fff; }
+.sl-chrome__btn svg { width: 19px; height: 19px; }
+
+/* ---------------- Ambient ---------------- */
+.sl .amb--petal { color: #b79bd0; --amb-o: 0.55; }
+
+/* ---------------- Motion ----------------
+   Everything that loops uses the individual rotate / translate / scale
+   properties, never `transform`: the shared reveal animates `transform`, and
+   several cut-outs are mirrored with it, so a loop written against `transform`
+   would cancel an entrance or un-mirror the artwork. */
+
+@keyframes sl-in { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+@keyframes sl-in-soft { from { opacity: 0; filter: blur(10px); scale: 0.94; } to { opacity: 1; filter: none; scale: 1; } }
+@keyframes sl-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sl-ring { 0% { opacity: 0.85; scale: 1; } 100% { opacity: 0; scale: 1.14 1.45; } }
+@keyframes sl-burst { 0% { opacity: 0; scale: 0.3; } 30% { opacity: 1; } 100% { opacity: 0; scale: 1.7; } }
+@keyframes sl-sway { 0%, 100% { rotate: -1.4deg; } 50% { rotate: 1.4deg; } }
+@keyframes sl-drop { from { opacity: 0; translate: 0 -40px; } to { opacity: 1; translate: 0 0; } }
+@keyframes sl-lift { from { opacity: 0; translate: 0 50px; } to { opacity: 1; translate: 0 0; } }
+@keyframes sl-glint { from { translate: -34% 0; } to { translate: 34% 0; } }
+@keyframes sl-shine { 0%, 55% { background-position: 160% 0, 0 0, 0 0; } 100% { background-position: -60% 0, 0 0, 0 0; } }
+@keyframes sl-beat { 0%, 60%, 100% { scale: 1; } 70% { scale: 1.3; } 80% { scale: 0.95; } 88% { scale: 1.18; } }
+@keyframes sl-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+@keyframes sl-drift { from { scale: 1; } to { scale: 1.09; } }
+@keyframes sl-bob-soft { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes sl-glow {
+  0%, 100% { filter: brightness(1); }
+  40% { filter: brightness(1.14) saturate(1.08); }
+  52% { filter: brightness(0.96); }
+  64% { filter: brightness(1.1); }
+}
+@keyframes sl-sheen { 0%, 62% { translate: -120% 0; } 100% { translate: 320% 0; } }
+
+/* Gate: the card sets itself line by line, the names come into focus, and
+   the button breathes until it is pressed. */
+.sl-gate__stage > * { animation: sl-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.sl-gate__stage > :nth-child(1) { animation-delay: 0.15s; }
+.sl-gate__stage > :nth-child(2) { animation-delay: 0.3s; }
+.sl-gate__stage > :nth-child(3) { animation-delay: 0.45s; }
+.sl-gate__stage > :nth-child(4) { animation-delay: 0.6s; }
+.sl-gate__stage > :nth-child(5) { animation-delay: 0.9s; }
+.sl-gate__stage > :nth-child(6) { animation-delay: 1.05s; }
+.sl-gate__stage > :nth-child(7) { animation-delay: 1.2s; }
+.sl-gate__stage > .sl-gate__names { animation-name: sl-in-soft; animation-duration: 1.6s; }
+.sl-gate__stage .sl-pill { position: relative; }
+.sl-gate__stage .sl-pill::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  border: 1.5px solid rgb(134 102 160 / 0.6);
+  opacity: 0; pointer-events: none;
+  animation: sl-ring 2.6s ease-out 1.8s infinite;
+}
+/* Light from the lake spills through the doors as they part. */
+.sl-gate::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0;
+  background: radial-gradient(34% 55% at 50% 50%, rgb(255 249 240 / 0.9), rgb(255 249 240 / 0) 72%);
+}
+.sl-gate[data-open='true']::after { animation: sl-burst 1.9s ease-out both; }
+
+/* Hanging flowers sway from the point they hang by. */
+.sl-deco--gate-tl, .sl-deco--gate-tr, .sl-deco--hero-tl, .sl-deco--hero-tr, .sl-deco--story-tl,
+.sl-deco--paper-tl, .sl-deco--paper-tr, .sl-deco--paper-bl, .sl-deco--paper-br,
+.sl-deco--foot-tl, .sl-deco--foot-br {
+  transform-origin: top center;
+  animation: sl-sway 7.5s ease-in-out infinite;
+}
+.sl-deco--gate-tr, .sl-deco--paper-tr, .sl-deco--paper-br { animation-duration: 8.6s; animation-delay: -3s; }
+.sl-deco--story-tl, .sl-deco--foot-tl { animation-duration: 9.4s; animation-delay: -1.5s; }
+
+/* Hero: as the doors part the wisteria drops in, the urns rise, and a glint
+   of light keeps moving across the water. */
+.sl[data-open='true'] .sl-deco--hero-tl, .sl[data-open='true'] .sl-deco--hero-tr {
+  animation: sl-drop 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both, sl-sway 7.5s ease-in-out 2.3s infinite;
+}
+.sl[data-open='true'] .sl-deco--hero-tr { animation-delay: 0.7s, 3.4s; }
+.sl[data-open='true'] .sl-deco--hero-bl, .sl[data-open='true'] .sl-deco--hero-br {
+  animation: sl-lift 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.8s both;
+}
+.sl[data-open='true'] .sl-deco--hero-br { animation-delay: 1s; }
+.sl[data-open='true'] .sl-hero__scroll { animation: sl-fade 1.2s ease 2.4s both; }
+.sl-hero::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -100%; width: 300%; z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(100deg, rgb(255 246 232 / 0) 44%, rgb(255 246 232 / 0.2) 50%, rgb(255 246 232 / 0) 56%);
+  -webkit-mask-image: linear-gradient(transparent 48%, #000 72%, #000 86%, transparent);
+  mask-image: linear-gradient(transparent 48%, #000 72%, #000 86%, transparent);
+  animation: sl-glint 11s ease-in-out infinite;
+}
+
+/* Script lines write themselves in from the left, the way a pen would. The
+   clip runs as an animation that starts only once the line is marked in view:
+   a line clipped away while it waited would have no visible area, and the
+   reveal observer would never see it arrive. The clip reaches past the box so
+   the flourishes are not cut off at the end. */
+@keyframes sl-write {
+  from { clip-path: inset(-30% 100% -40% -8%); }
+  to { clip-path: inset(-30% -8% -40% -8%); }
+}
+.sl .sl-script[data-reveal], .sl .sl-hero__name[data-reveal], .sl .sl-footer__msg[data-reveal] {
+  transform: none;
+  transition: opacity 0.5s ease;
+  transition-delay: var(--delay, 0ms);
+}
+.sl .sl-script[data-reveal].is-in, .sl .sl-footer__msg[data-reveal].is-in {
+  animation: sl-write 1.7s cubic-bezier(0.65, 0, 0.25, 1) var(--delay, 0ms) both;
+}
+/* The names also carry the passing shimmer, so both run from one rule. */
+.sl .sl-hero__name[data-reveal].is-in {
+  animation: sl-write 1.7s cubic-bezier(0.65, 0, 0.25, 1) var(--delay, 0ms) both,
+             sl-shine 7s ease-in-out 2.6s infinite;
+}
+.sl .sl-hero__name[data-reveal].is-in ~ .sl-hero__name[data-reveal].is-in {
+  animation-delay: var(--delay, 0ms), 3.1s;
+}
+
+/* Small serif lines come into focus rather than travel. */
+.sl .sl-sub[data-reveal], .sl .sl-lead[data-reveal], .sl .sl-hashtag[data-reveal], .sl .sl-footer__names[data-reveal] {
+  filter: blur(6px);
+  transition: opacity 1.1s ease, transform 1.1s cubic-bezier(0.16, 1, 0.3, 1), filter 1.1s ease;
+  transition-delay: var(--delay, 0ms);
+}
+.sl .sl-sub[data-reveal].is-in, .sl .sl-lead[data-reveal].is-in, .sl .sl-hashtag[data-reveal].is-in, .sl .sl-footer__names[data-reveal].is-in {
+  filter: none;
+}
+
+/* Dividers: the heart settles first, then the hairlines draw out from it. */
+.sl .sl-rule[data-reveal] { transform: none; }
+.sl .sl-rule[data-reveal]::before, .sl .sl-rule[data-reveal]::after {
+  scale: 0 1;
+  transition: scale 1.2s cubic-bezier(0.65, 0, 0.25, 1) calc(var(--delay, 0ms) + 0.2s);
+}
+.sl .sl-rule[data-reveal]::before { transform-origin: right center; }
+.sl .sl-rule[data-reveal]::after { transform-origin: left center; }
+.sl .sl-rule[data-reveal] i { scale: 0; transition: scale 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay, 0ms); }
+.sl .sl-rule[data-reveal].is-in::before, .sl .sl-rule[data-reveal].is-in::after, .sl .sl-rule[data-reveal].is-in i { scale: 1; }
+
+/* Every little heart keeps a heartbeat. */
+.sl-sprig g:last-child > path, .sl-badge__sprig g:last-child > path {
+  transform-box: fill-box; transform-origin: center;
+  animation: sl-beat 2.8s ease-in-out infinite;
+}
+.sl main .sl-dot { animation: sl-beat 2.8s ease-in-out infinite; }
+
+/* The heart card floats, and its lines arrive one after another. */
+.sl-heart > * {
+  opacity: 0; translate: 0 10px;
+  transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sl-heart > :nth-child(1) { transition-delay: calc(var(--delay, 0ms) + 0.35s); }
+.sl-heart > :nth-child(2) { transition-delay: calc(var(--delay, 0ms) + 0.5s); }
+.sl-heart > :nth-child(3) { transition-delay: calc(var(--delay, 0ms) + 0.65s); }
+.sl-heart > :nth-child(4) { transition-delay: calc(var(--delay, 0ms) + 0.8s); }
+.sl-heart > :nth-child(5) { transition-delay: calc(var(--delay, 0ms) + 0.95s); }
+.sl-heart.is-in > * { opacity: 1; translate: 0 0; }
+.sl-heart.is-in { animation: sl-float 6.5s ease-in-out 1.6s infinite; }
+
+/* Photos tilt into place like prints being laid down, then drift slowly. */
+.sl .sl-frame[data-reveal] {
+  rotate: -3deg;
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+              rotate 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--delay, 0ms);
+}
+.sl .sl-frame[data-reveal]:nth-child(even) { rotate: 3deg; }
+.sl .sl-frame[data-reveal].is-in { rotate: 0deg; }
+.sl-frame__img img { animation: sl-drift 16s ease-in-out infinite alternate; }
+.sl-frame:nth-child(even) .sl-frame__img img {
+  animation-duration: 19s; animation-direction: alternate-reverse; transform-origin: 30% 60%;
+}
+
+/* Schedule and details circles pop in, and their icons bob. */
+.sl .sl-trio__item[data-reveal] .sl-badge {
+  opacity: 0; scale: 0.55;
+  transition: opacity 0.6s ease, scale 1s cubic-bezier(0.34, 1.56, 0.64, 1),
+              translate 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease;
+  transition-delay: calc(var(--delay, 0ms) + 0.12s), calc(var(--delay, 0ms) + 0.12s), 0s, 0s;
+}
+.sl .sl-trio__item[data-reveal].is-in .sl-badge { opacity: 1; scale: 1; }
+.sl-badge > svg:first-child { animation: sl-bob-soft 3.8s ease-in-out infinite; }
+.sl-trio__item:nth-child(2) .sl-badge > svg:first-child { animation-delay: -1.3s; }
+.sl-trio__item:nth-child(3) .sl-badge > svg:first-child { animation-delay: -2.6s; }
+
+/* Lanterns flicker. Brightness only, and only on the two small cut-outs. */
+.sl-story__lanterns, .sl-deco--foot-bl { animation: sl-glow 3.4s ease-in-out infinite; }
+.sl-deco--foot-bl { animation-delay: -1.7s; }
+
+/* A sheen crosses the two buttons that ask for something. */
+.sl-pill--caps, .sl-rsvp__submit { position: relative; overflow: hidden; }
+.sl-pill--caps::before, .sl-rsvp__submit::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%;
+  background: linear-gradient(100deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.38), rgb(255 255 255 / 0));
+  translate: -120% 0; pointer-events: none;
+  animation: sl-sheen 5s ease-in-out 2.5s infinite;
+}
+
+@media (hover: hover) {
+  .sl-frame__img { transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease; }
+  .sl-frame:hover .sl-frame__img { translate: 0 -5px; box-shadow: 0 18px 36px rgb(92 64 118 / 0.26); }
+  .sl-trio__item:hover .sl-badge {
+    translate: 0 -5px;
+    box-shadow: 0 14px 28px rgb(92 64 118 / 0.22), inset 0 0 0 1px rgb(111 79 134 / 0.16);
+  }
+}
+
+/* ---------------- Phone ---------------- */
+@media (max-width: 620px) {
+  .sl-door__plate { background-image: url('/photos/shahi-lavender/gate-portrait.webp'); }
+  .sl-gate, .sl-hero { background-image: url('/photos/shahi-lavender/hero-portrait.webp'); }
+  .sl-footer { background-image: url('/photos/shahi-lavender/footer-portrait.webp'); }
+
+  .sl-story { background-image: url('/photos/shahi-lavender/story-portrait.webp'); }
+  .sl-story::before { background: linear-gradient(rgb(240 233 246 / 0.84), rgb(240 233 246 / 0.6) 60%, rgb(240 233 246 / 0.2)); }
+  .sl-story__grid { grid-template-columns: 1fr; min-height: 0; }
+  .sl-story__text { order: -1; padding-bottom: 1.5rem; }
+  .sl-story__art { width: min(88%, 380px); margin: 0 auto; }
+  .sl-story__couple { margin: 0 auto; }
+  .sl-story__lanterns { right: -12%; }
+
+  .sl-frames { gap: 0.8rem; }
+  .sl-frame__img { border-radius: 12px; }
+
+  .sl-aside { display: none; }
+  .sl-rsvp__grid { gap: 0.9rem 0.7rem; }
+  .sl-rsvp__field label, .sl-rsvp legend { font-size: 0.98rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-door, .sl-hero__chev { transition: none; animation: none; }
+  /* Nothing loops and nothing waits to be written in: every piece is shown
+     in its finished place. */
+  .sl *, .sl *::before, .sl *::after { animation: none !important; }
+  .sl-hero::after { display: none; }
+  .sl .sl-sub[data-reveal], .sl .sl-lead[data-reveal], .sl .sl-hashtag[data-reveal], .sl .sl-footer__names[data-reveal] { filter: none; }
+  .sl .sl-rule[data-reveal]::before, .sl .sl-rule[data-reveal]::after, .sl .sl-rule[data-reveal] i { scale: 1; }
+  .sl .sl-trio__item[data-reveal] .sl-badge { opacity: 1; scale: 1; }
+  .sl-heart > * { opacity: 1; translate: none; }
+  .sl .sl-frame[data-reveal] { rotate: none; }
+}

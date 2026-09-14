@@ -7,7 +7,10 @@ import { PhotoField } from '@/components/app/PhotoField';
 import { LANGUAGES, type Lang } from '@/lib/i18n';
 import { UpgradeButton } from '@/components/app/UpgradeButton';
 import { MusicPicker } from '@/components/app/MusicPicker';
-import { PLANS, type MusicTrackRow } from '@/lib/types';
+import { GuestInfoFields } from '@/components/app/editor/GuestInfoFields';
+import { type MusicTrackRow } from '@/lib/types';
+import { ROYAL_EXTRAS, limitsFor, planName, type Offer } from '@/lib/plans';
+import { OCCASION_COPY, displayNames, occasionOf, shareLine } from '@/lib/occasions';
 import { OPTIONAL_SECTIONS } from '@/components/invite/shared/useSections';
 import { saveInvitation, setStatus, setRsvpOpen, setSlug } from '@/lib/actions/invitations';
 import type { EventItem, InviteContent, InviteStatus } from '@/lib/types';
@@ -42,8 +45,10 @@ interface Props {
   initial: InviteContent;
   /** True once an order for this invitation is paid. */
   paid: boolean;
-  /** Plan currently on the invitation — what checkout will charge for. */
+  /** Plan currently on the invitation — the limits the editor applies. */
   plan: string;
+  /** What this invitation can buy now, priced server-side. Empty when nothing is left to buy. */
+  offers: Offer[];
   /** The studio-curated tracks a couple can choose from. */
   music: MusicTrackRow[];
 }
@@ -58,12 +63,18 @@ export function InviteEditor({
   initial,
   paid,
   plan,
+  offers,
   music,
 }: Props) {
   const [content, setContent] = useState<InviteContent>(initial);
   const [slug, setSlugState] = useState(initialSlug);
   const [status, setStatusState] = useState<InviteStatus>(initialStatus);
-  const currentPlan = PLANS.find((x) => x.id === plan) ?? PLANS[1];
+  const limits = limitsFor(plan);
+  const atEventLimit = content.events.length >= limits.maxEvents;
+  const upgradeOffer = offers.find((o) => o.plan === 'royal');
+  // Labels follow what the invitation is for: "Birthday star’s name", not "Partner’s name".
+  const occasion = occasionOf(content);
+  const copy = OCCASION_COPY[occasion];
   const [rsvpOpen, setRsvpOpenState] = useState(initialRsvpOpen);
 
   const [message, setMessage] = useState<string | null>(null);
@@ -90,6 +101,7 @@ export function InviteEditor({
   };
 
   const addEvent = () => {
+    if (content.events.length >= limits.maxEvents) return;
     patch({
       events: [
         ...content.events,
@@ -188,9 +200,7 @@ export function InviteEditor({
     <>
       <div className="app-head">
         <div>
-          <h1>
-            {content.a} &amp; {content.b}
-          </h1>
+          <h1>{displayNames(content)}</h1>
           <p>
             {templateName} · <span className={`badge badge--${status}`}>{status}</span>
           </p>
@@ -322,19 +332,41 @@ export function InviteEditor({
           {/* --- The couple --- */}
           <section className="panel">
             <div className="panel__head">
-              <h2>The couple</h2>
+              <h2>{copy.peopleHeading}</h2>
             </div>
             <div className="form-grid">
               <div className="field">
-                <label htmlFor="a">First name</label>
+                <label htmlFor="a">{copy.nameLabels[0]}</label>
                 <input id="a" value={content.a} onChange={(e) => patch({ a: e.target.value })} />
               </div>
               <div className="field">
-                <label htmlFor="b">Partner&rsquo;s name</label>
+                <label htmlFor="b">{copy.nameLabels[1]}</label>
                 <input id="b" value={content.b} onChange={(e) => patch({ b: e.target.value })} />
               </div>
+              {occasion === 'birthday' && (
+                <div className="field">
+                  <label htmlFor="age">Age being celebrated</label>
+                  <input
+                    id="age"
+                    value={content.age ?? ''}
+                    onChange={(e) => patch({ age: e.target.value || undefined })}
+                    placeholder="1st"
+                  />
+                </div>
+              )}
+              {occasion === 'anniversary' && (
+                <div className="field">
+                  <label htmlFor="years">Years together</label>
+                  <input
+                    id="years"
+                    value={content.years ?? ''}
+                    onChange={(e) => patch({ years: e.target.value || undefined })}
+                    placeholder="25"
+                  />
+                </div>
+              )}
               <div className="field">
-                <label htmlFor="human">Wedding date (as shown)</label>
+                <label htmlFor="human">{copy.dateLabel}</label>
                 <input
                   id="human"
                   value={content.human}
@@ -425,11 +457,20 @@ export function InviteEditor({
           <section className="panel">
             <div className="panel__head">
               <h2>Ceremonies</h2>
-              <button className="btn-icon" type="button" onClick={addEvent}>
+              <button className="btn-icon" type="button" onClick={addEvent} disabled={atEventLimit}>
                 <Icon name="i-plus" />
                 Add ceremony
               </button>
             </div>
+
+            {atEventLimit && (
+              <p className="hint" style={{ marginBottom: 'var(--sp-3)' }}>
+                {content.events.length > limits.maxEvents
+                  ? `${planName(plan)} includes ${limits.maxEvents} ceremonies. This invitation has ${content.events.length} — they are all kept, but no more can be added. `
+                  : `${planName(plan)} includes up to ${limits.maxEvents} ceremonies. `}
+                Royal allows unlimited ceremonies — <a href="#purchase">upgrade</a>.
+              </p>
+            )}
 
             <div style={{ display: 'grid', gap: 'var(--sp-3)' }}>
               {content.events.map((ev, i) => (
@@ -593,6 +634,8 @@ export function InviteEditor({
             </div>
           </section>
 
+          <GuestInfoFields content={content} patch={patch} />
+
           {/* --- RSVP --- */}
           <section className="panel">
             <div className="panel__head">
@@ -654,7 +697,7 @@ export function InviteEditor({
 
         {/* ================= RIGHT: publishing ================= */}
         <aside className="editor-aside">
-          <section className="panel">
+          <section className="panel" id="purchase">
             <div className="panel__head">
               <h2>Publish</h2>
             </div>
@@ -678,7 +721,7 @@ export function InviteEditor({
                 <a
                   className="btn btn--ghost btn--block btn--sm"
                   href={`https://wa.me/?text=${encodeURIComponent(
-                    `${content.a} & ${content.b} are getting married on ${content.human}. Here is our invitation: ${publicUrl}`,
+                    shareLine(content, publicUrl),
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -706,17 +749,50 @@ export function InviteEditor({
               </button>
             ) : (
               <div style={{ display: 'grid', gap: 'var(--sp-2)' }}>
-                <UpgradeButton
-                  invitationId={id}
-                  plan={plan}
-                  planName={currentPlan.name}
-                  amountInr={currentPlan.priceInr}
-                  couple={`${content.a} & ${content.b}`}
-                />
+                {offers.map((o) => (
+                  <UpgradeButton
+                    key={o.plan}
+                    invitationId={id}
+                    plan={o.plan}
+                    planName={o.planName}
+                    amountInr={o.amountInr}
+                    variant={o.plan === 'royal' ? 'btn--primary' : 'btn--ghost'}
+                    couple={`${content.a} & ${content.b}`}
+                  />
+                ))}
+                {offers.length === 0 && (
+                  <p className="hint">
+                    This design is not available to buy online. <Link href="/contact">Contact us</Link> to publish it.
+                  </p>
+                )}
+                {upgradeOffer && offers.length > 1 && (
+                  <div className="hint">
+                    <strong>Royal adds:</strong>
+                    <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+                      {ROYAL_EXTRAS.map((x) => <li key={x}>{x}</li>)}
+                    </ul>
+                  </div>
+                )}
                 <p className="field__hint">
                   Building, editing and previewing are free. Payment is only for
                   going live — so you see exactly what you are buying first.
                 </p>
+              </div>
+            )}
+
+            {/* Paid on Signature: the only thing left to buy is Royal, for the difference. */}
+            {paid && upgradeOffer && (
+              <div style={{ display: 'grid', gap: 'var(--sp-2)', marginTop: 'var(--sp-3)' }}>
+                <UpgradeButton
+                  invitationId={id}
+                  plan={upgradeOffer.plan}
+                  planName={upgradeOffer.planName}
+                  amountInr={upgradeOffer.amountInr}
+                  variant="btn--ghost btn--block"
+                  label={`Upgrade to Royal — pay ₹${upgradeOffer.amountInr.toLocaleString('en-IN')} more`}
+                  couple={`${content.a} & ${content.b}`}
+                />
+                <p className="field__hint">{ROYAL_EXTRAS.join(' · ')}</p>
               </div>
             )}
           </section>

@@ -1,14 +1,13 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { PLANS } from '@/lib/types';
 
 /**
  * Razorpay integration.
  *
  * Two rules run through all of this:
  *
- *  1. The amount is never taken from the browser. It is looked up from PLANS
- *     on the server, because a price posted by the client is a price the
- *     client can change.
+ *  1. The amount is never taken from the browser. It is worked out on the
+ *     server by `quote()` in lib/plans, because a price posted by the client
+ *     is a price the client can change.
  *  2. A payment counts as real only once its signature verifies. The
  *     checkout callback and the webhook are both signed; nothing marks an
  *     order paid without checking one of them.
@@ -28,21 +27,6 @@ export const isRazorpayConfigured = Boolean(RAZORPAY_KEY_ID && RAZORPAY_KEY_SECR
  */
 export const isSandboxCheckout =
   !isRazorpayConfigured && process.env.NODE_ENV !== 'production';
-
-export interface PlanPrice {
-  id: string;
-  name: string;
-  amountInr: number;
-}
-
-/** Server-side price lookup. Returns null for a plan we do not sell. */
-export function planPrice(planId: string): PlanPrice | null {
-  const plan = PLANS.find((p) => p.id === planId);
-  if (!plan) return null;
-  // Bespoke is quoted per couple, so it cannot be self-served through checkout.
-  if (plan.id === 'bespoke') return null;
-  return { id: plan.id, name: plan.name, amountInr: plan.priceInr };
-}
 
 /** Constant-time hex-digest comparison. */
 function safeEqualHex(a: string, b: string): boolean {

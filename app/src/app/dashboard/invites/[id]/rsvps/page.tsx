@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Icon } from '@/components/Icons';
 import { ExportCsvButton } from '@/components/app/ExportCsvButton';
 import { WishToggle } from '@/components/app/WishToggle';
+import { limitsFor } from '@/lib/plans';
 import { createClient, getUser, isAdmin } from '@/lib/supabase/server';
 import type { InvitationRow, RsvpRow } from '@/lib/types';
 
@@ -16,7 +17,7 @@ export default async function RsvpsPage({ params }: { params: Promise<{ id: stri
 
   const { data: invite } = await supabase
     .from('invitations')
-    .select('id, slug, content, rsvp_open, user_id, view_count')
+    .select('id, slug, content, rsvp_open, user_id, view_count, plan')
     .eq('id', id)
     .single();
 
@@ -28,7 +29,10 @@ export default async function RsvpsPage({ params }: { params: Promise<{ id: stri
   const admin = await isAdmin();
   if (!user || ((invite as { user_id: string }).user_id !== user.id && !admin)) notFound();
 
-  const invitation = invite as Pick<InvitationRow, 'id' | 'slug' | 'content' | 'rsvp_open'>;
+  const invitation = invite as Pick<InvitationRow, 'id' | 'slug' | 'content' | 'rsvp_open' | 'plan'>;
+  // CSV export is a Royal feature. It is built in the browser from the rows
+  // below, so there is no separate route to guard — hiding it is the check.
+  const canExport = limitsFor(invitation.plan).csvExport;
 
   const { data: rsvpData } = await supabase
     .from('rsvps')
@@ -78,10 +82,21 @@ export default async function RsvpsPage({ params }: { params: Promise<{ id: stri
             <Icon name="i-back" width={14} height={14} />
             Back to editor
           </Link>
-          <ExportCsvButton
-            rows={rsvps}
-            filename={`rsvps-${invitation.slug}.csv`}
-          />
+          {canExport ? (
+            <ExportCsvButton
+              rows={rsvps}
+              filename={`rsvps-${invitation.slug}.csv`}
+            />
+          ) : (
+            <Link
+              className="btn btn--ghost btn--sm"
+              href={`/dashboard/invites/${id}#purchase`}
+              title="CSV export is part of Royal"
+            >
+              <Icon name="i-download" width={14} height={14} />
+              Export CSV · Royal
+            </Link>
+          )}
         </div>
       </div>
 
@@ -169,6 +184,7 @@ export default async function RsvpsPage({ params }: { params: Promise<{ id: stri
                 <tr>
                   <th>Guest</th>
                   <th>Phone</th>
+                  <th>Email</th>
                   <th>Attending</th>
                   <th>Guests</th>
                   <th>Ceremonies</th>
@@ -182,6 +198,7 @@ export default async function RsvpsPage({ params }: { params: Promise<{ id: stri
                   <tr key={r.id}>
                     <td className="table__strong">{r.name}</td>
                     <td>{r.phone || <span className="table__muted">—</span>}</td>
+                    <td>{r.email || <span className="table__muted">—</span>}</td>
                     <td>
                       <span className={`badge badge--${r.attending}`}>
                         {r.attending === 'yes' ? 'Yes' : 'No'}

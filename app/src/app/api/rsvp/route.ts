@@ -1,8 +1,13 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { notifyCoupleOfRsvp } from '@/lib/notify';
+import { isPastPrivateDate } from '@/lib/expiry';
+import type { InviteContent } from '@/lib/types';
 
-const MAX = { name: 120, phone: 32, message: 1000 };
+const MAX = { name: 120, phone: 32, email: 254, message: 1000 };
+
+/** Deliberately loose: one @, a dot in the domain, no spaces. */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Public endpoint: a wedding guest submitting an RSVP. RLS on the rsvps table
@@ -26,6 +31,7 @@ export async function POST(request: Request) {
   const groupId = String(body.groupId ?? '').trim() || null;
   const name = String(body.name ?? '').trim().slice(0, MAX.name);
   const phone = String(body.phone ?? '').trim().slice(0, MAX.phone);
+  const email = String(body.email ?? '').trim().toLowerCase();
   const message = String(body.message ?? '').trim().slice(0, MAX.message);
   const attending = body.attending === 'no' ? 'no' : 'yes';
 
@@ -42,12 +48,31 @@ export async function POST(request: Request) {
   if (!name) {
     return NextResponse.json({ error: 'Please tell us your name.' }, { status: 400 });
   }
+  if (email && (email.length > MAX.email || !EMAIL.test(email))) {
+    return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
+  }
+
+  // Past the private date, the invitation is a family record — no new replies.
+  const { data: invite } = await supabase
+    .from('invitations')
+    .select('content')
+    .eq('id', invitationId)
+    .single();
+
+  const content = (invite as { content: InviteContent } | null)?.content;
+  if (content && isPastPrivateDate(content)) {
+    return NextResponse.json(
+      { error: 'This celebration has passed and is no longer accepting responses.' },
+      { status: 403 },
+    );
+  }
 
   const { error } = await supabase.from('rsvps').insert({
     invitation_id: invitationId,
     group_id: groupId,
     name,
     phone: phone || null,
+    email: email || null,
     attending,
     guests,
     events,

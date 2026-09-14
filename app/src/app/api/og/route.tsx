@@ -1,8 +1,27 @@
 import { ImageResponse } from 'next/og';
-import { loadInvitation } from '@/lib/invitation';
+import { loadInvitation, hiddenAfterCelebration } from '@/lib/invitation';
 import { getTemplate } from '@/lib/templates';
+import { occasionOf, templateOccasion } from '@/lib/occasions';
+import type { Occasion } from '@/lib/types';
 
 export const runtime = 'nodejs';
+
+/** The small capitals above the names, in each occasion's own voice. */
+const EYEBROW: Record<Occasion, string> = {
+  wedding: 'TOGETHER WITH THEIR FAMILIES',
+  engagement: 'ARE GETTING ENGAGED',
+  birthday: 'YOU ARE INVITED TO',
+  anniversary: 'CELEBRATING THEIR ANNIVERSARY',
+  housewarming: 'YOU ARE INVITED TO',
+  'baby-shower': 'A BABY SHOWER FOR',
+};
+
+/** One line for occasions about one person or one family, a pair otherwise. */
+function namesFor(occasion: Occasion, a: string, b: string): [string, string] {
+  if (occasion === 'birthday') return [`${a}’s Birthday`, ''];
+  if (occasion === 'housewarming') return [`The ${a} Family`, ''];
+  return [a, b];
+}
 
 /**
  * The WhatsApp share card.
@@ -13,6 +32,7 @@ export const runtime = 'nodejs';
  *
  * A passcode-protected invitation gets a deliberately blank card: the whole
  * point of the passcode is that the details do not leak into a group chat.
+ * So does one that has gone private after its celebration.
  */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -22,13 +42,16 @@ export async function GET(request: Request) {
   let a = 'Together';
   let b = 'Forever';
   let line = '';
+  let eyebrow = EYEBROW.wedding;
   let card = { bg: '#200409', ink: '#F3E3BE', accent: '#C8A15A' };
-  let locked = false;
+  let blank: null | { title: string; note: string } = null;
 
   if (preview) {
     const t = getTemplate(preview);
     if (t) {
-      ({ a, b } = t.demo);
+      const occasion = templateOccasion(t);
+      [a, b] = namesFor(occasion, t.demo.a, t.demo.b);
+      eyebrow = EYEBROW[occasion];
       line = `${t.demo.human} · ${t.demo.venue}, ${t.demo.city}`;
       card = { bg: t.card.bg, ink: t.card.ink, accent: t.card.accent };
     }
@@ -39,10 +62,13 @@ export async function GET(request: Request) {
       const t = getTemplate(loaded.templateSlug);
       if (t) card = { bg: t.card.bg, ink: t.card.ink, accent: t.card.accent };
       if (loaded.invitation.passcode) {
-        locked = true;
+        blank = { title: 'A PRIVATE INVITATION', note: 'Ask the hosts for the passcode' };
+      } else if (await hiddenAfterCelebration(loaded)) {
+        blank = { title: 'A CELEBRATION REMEMBERED', note: 'This invitation is now private' };
       } else {
-        a = c.a;
-        b = c.b;
+        const occasion = occasionOf(c);
+        [a, b] = namesFor(occasion, c.a, c.b);
+        eyebrow = EYEBROW[occasion];
         line = `${c.human} · ${c.venue}, ${c.city}`;
       }
     }
@@ -79,23 +105,23 @@ export async function GET(request: Request) {
           }}
         />
 
-        {locked ? (
+        {blank ? (
           <>
             <div style={{ fontSize: 34, letterSpacing: 8, color: card.accent, display: 'flex' }}>
-              A PRIVATE INVITATION
+              {blank.title}
             </div>
             <div style={{ fontSize: 26, marginTop: 26, opacity: 0.7, display: 'flex' }}>
-              Ask the couple for the passcode
+              {blank.note}
             </div>
           </>
         ) : (
           <>
             <div style={{ fontSize: 26, letterSpacing: 10, color: card.accent, display: 'flex' }}>
-              TOGETHER WITH THEIR FAMILIES
+              {eyebrow}
             </div>
             <div
               style={{
-                fontSize: 104,
+                fontSize: b ? 104 : 92,
                 lineHeight: 1.05,
                 marginTop: 26,
                 textAlign: 'center',
@@ -104,12 +130,16 @@ export async function GET(request: Request) {
             >
               {a}
             </div>
-            <div style={{ fontSize: 46, color: card.accent, margin: '6px 0', display: 'flex' }}>
-              &amp;
-            </div>
-            <div style={{ fontSize: 104, lineHeight: 1.05, textAlign: 'center', display: 'flex' }}>
-              {b}
-            </div>
+            {b && (
+              <>
+                <div style={{ fontSize: 46, color: card.accent, margin: '6px 0', display: 'flex' }}>
+                  &amp;
+                </div>
+                <div style={{ fontSize: 104, lineHeight: 1.05, textAlign: 'center', display: 'flex' }}>
+                  {b}
+                </div>
+              </>
+            )}
             {line && (
               <div
                 style={{

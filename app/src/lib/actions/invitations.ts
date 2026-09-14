@@ -6,6 +6,9 @@ import { createClient } from '@/lib/supabase/server';
 import { isInvitationPaid } from '@/lib/orders';
 import { notifyPublished } from '@/lib/notify';
 import { getTemplate } from '@/lib/templates';
+import { OCCASION_COPY, templateOccasion } from '@/lib/occasions';
+import { privateFrom } from '@/lib/expiry';
+import { limitsFor, planName } from '@/lib/plans';
 import type { InviteContent, InviteStatus } from '@/lib/types';
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -52,12 +55,16 @@ export async function createInvitation(formData: FormData) {
     redirect('/dashboard?error=templates-missing');
   }
 
+  const occasion = templateOccasion(template);
   const content: InviteContent = {
     ...template.demo,
+    // Carried on the invitation itself, so its titles, share line and calendar
+    // entries read right without looking the template up again.
+    occasion,
     photos: [null, null, null, null, null, null],
   };
 
-  const base = slugify(`${content.a}-${content.b}`) || 'our-wedding';
+  const base = slugify(`${content.a}-${content.b}`) || OCCASION_COPY[occasion].slugFallback;
 
   const { data: created, error } = await supabase
     .from('invitations')
@@ -89,9 +96,45 @@ export async function saveInvitation(
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: 'Not configured.' };
 
+  const { data: current } = await supabase
+    .from('invitations')
+    .select('plan, status, content')
+    .eq('id', id)
+    .single();
+  const row = current as { plan: string; status: InviteStatus; content: InviteContent } | null;
+  if (!row) return { ok: false, error: 'Not found.' };
+
+  // Plan limits only stop growth. An invitation already over its plan's
+  // limit (older rows, or a design whose sample has more) keeps what it has
+  // and can still be edited and saved; it just cannot add more.
+  const limits = limitsFor(row.plan);
+  const events = content.events?.length ?? 0;
+  if (events > limits.maxEvents && events > (row.content.events?.length ?? 0)) {
+    return {
+      ok: false,
+      error: `${planName(row.plan)} includes up to ${limits.maxEvents} ceremonies. Upgrade to Royal for unlimited ceremonies, or remove one to save.`,
+    };
+  }
+  const photoCount = (c: InviteContent | undefined) => (c?.photos ?? []).filter(Boolean).length;
+  const photos = photoCount(content);
+  if (photos > limits.maxPhotos && photos > photoCount(row.content)) {
+    return {
+      ok: false,
+      error: `${planName(row.plan)} includes up to ${limits.maxPhotos} gallery photos. Upgrade to Royal for more, or remove one to save.`,
+    };
+  }
+
+  const patch: Record<string, unknown> = { content };
+  // A live invitation's private date follows its dates, so editing a ceremony
+  // after publishing does not leave the old expiry behind.
+  if (row.status === 'published') {
+    const until = privateFrom(content);
+    patch.expires_at = until ? until.toISOString() : null;
+  }
+
   const { error } = await supabase
     .from('invitations')
-    .update({ content })
+    .update(patch)
     .eq('id', id);
 
   if (error) return { ok: false, error: error.message };
@@ -116,7 +159,19 @@ export async function setStatus(id: string, status: InviteStatus): Promise<Resul
   }
 
   const patch: Record<string, unknown> = { status };
-  if (status === 'published') patch.published_at = new Date().toISOString();
+  if (status === 'published') {
+    patch.published_at = new Date().toISOString();
+
+    // The link goes private PRIVATE_AFTER_DAYS after the last ceremony ends.
+    const { data: current } = await supabase
+      .from('invitations')
+      .select('content')
+      .eq('id', id)
+      .single();
+    const content = (current as { content: InviteContent } | null)?.content;
+    const until = content ? privateFrom(content) : null;
+    patch.expires_at = until ? until.toISOString() : null;
+  }
 
   const { error } = await supabase.from('invitations').update(patch).eq('id', id);
   if (error) return { ok: false, error: error.message };
@@ -221,6 +276,18 @@ async function assertOwnsInvitation(invitationId: string): Promise<Result | null
   return null;
 }
 
+/** The plan stored on an invitation, for the feature checks below. */
+async function invitationPlan(invitationId: string): Promise<string | null> {
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const { data } = await supabase
+    .from('invitations')
+    .select('plan')
+    .eq('id', invitationId)
+    .single();
+  return (data as { plan: string } | null)?.plan ?? null;
+}
+
 export async function createGroup(
   invitationId: string,
   name: string,
@@ -228,6 +295,12 @@ export async function createGroup(
 ): Promise<Result> {
   const denied = await assertOwnsInvitation(invitationId);
   if (denied) return denied;
+
+  // Editing or removing an existing segment stays allowed on any plan; only
+  // creating new ones is a Royal feature.
+  if (!limitsFor(await invitationPlan(invitationId)).guestGroups) {
+    return { ok: false, error: 'Separate guest links are part of Royal. Upgrade to Royal to add segments.' };
+  }
 
   const clean = name.trim();
   if (clean.length < 2) return { ok: false, error: 'Give the group a name.' };
@@ -287,6 +360,10 @@ export async function setPasscode(invitationId: string, passcode: string): Promi
   if (denied) return denied;
 
   const value = passcode.trim();
+  // Removing a passcode is always allowed; setting one is a Royal feature.
+  if (value && !limitsFor(await invitationPlan(invitationId)).passcode) {
+    return { ok: false, error: 'Passcode protection is part of Royal. Upgrade to Royal to set one.' };
+  }
   if (value && value.length < 4) {
     return { ok: false, error: 'Use at least 4 characters, or leave it blank.' };
   }

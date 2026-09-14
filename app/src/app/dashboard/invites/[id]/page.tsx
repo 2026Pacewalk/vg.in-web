@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { InviteEditor } from '@/components/app/InviteEditor';
-import { isInvitationPaid } from '@/lib/orders';
+import { getPaidSummary } from '@/lib/orders';
+import { purchaseOffers } from '@/lib/plans';
+import { getTemplate } from '@/lib/templates';
 import type { MusicTrackRow } from '@/lib/types';
 import { createClient, getUser, isAdmin } from '@/lib/supabase/server';
 import { SITE_URL } from '@/lib/supabase/config';
@@ -20,7 +22,7 @@ export default async function EditInvitePage({
 
   const { data } = await supabase
     .from('invitations')
-    .select('*, templates(name)')
+    .select('*, templates(name, slug)')
     .eq('id', id)
     .single();
 
@@ -32,9 +34,19 @@ export default async function EditInvitePage({
   const admin = await isAdmin();
   if (!user || (data.user_id !== user.id && !admin)) notFound();
 
-  const invitation = data as unknown as InvitationRow & { templates: { name: string } | null };
+  const invitation = data as unknown as InvitationRow & {
+    templates: { name: string; slug: string } | null;
+  };
 
-  const paid = await isInvitationPaid(invitation.id);
+  const paidSummary = await getPaidSummary(invitation.id);
+  const paid = paidSummary.plan !== null;
+
+  // Priced here with the same rules checkout charges by, so the button and
+  // the charge always agree.
+  const template = invitation.templates ? getTemplate(invitation.templates.slug) : undefined;
+  const offers = template
+    ? purchaseOffers(template, paidSummary.plan, paidSummary.totalInr)
+    : [];
 
   // The curated library. Read through the caller's own client, so the RLS
   // rule that hides retired tracks applies here too.
@@ -54,6 +66,7 @@ export default async function EditInvitePage({
       initial={invitation.content}
       paid={paid}
       plan={invitation.plan ?? 'royal'}
+      offers={offers}
       music={(musicData ?? []) as MusicTrackRow[]}
     />
   );

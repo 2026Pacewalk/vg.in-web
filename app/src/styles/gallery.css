@@ -1,0 +1,44 @@
+/* ==========================================================================
+   Template gallery — invitation type, sort and badges
+   Kept in its own file, next to the gallery component, so the gallery can
+   change without touching the rest of the site stylesheet.
+   ========================================================================== */
+
+.gallery-bar {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: end;
+  gap: var(--sp-3, 1rem) var(--sp-4, 1.5rem);
+  margin-bottom: var(--sp-4, 1.5rem);
+}
+.gallery-bar__field { display: grid; gap: 0.4rem; width: min(100%, 300px); }
+.gallery-bar__field--sort { width: min(100%, 220px); }
+.gallery-bar__label {
+  text-align: center; text-transform: uppercase; letter-spacing: 0.22em;
+  font-size: 0.72rem; color: var(--ink-soft, #6b5b4d);
+}
+.gallery-bar__select {
+  appearance: none; cursor: pointer;
+  padding: 0.8em 2.6em 0.8em 1.1em; border-radius: 999px;
+  border: 1px solid rgb(184 137 74 / 0.55);
+  background: #fffdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237a2a2a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 1.1em center;
+  color: var(--maroon-800, #4a1016); font: inherit; font-size: var(--t-sm, 0.95rem);
+  box-shadow: 0 6px 18px rgb(80 40 20 / 0.08);
+}
+.gallery-bar__select:focus-visible { outline: 2px solid var(--gold, #b8894a); outline-offset: 2px; }
+
+/* Cards fade up as they appear, including ones a filter brings in later.
+   `backwards` rather than `both`, so the card's own hover styles apply once
+   the entrance is over. */
+.tpl-card { animation: tpl-card-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes tpl-card-in { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+
+.tpl-card__badge--new { background: #1f6f4a; border-color: #1f6f4a; color: #fff; }
+.tpl-card__badge--premium { background: linear-gradient(135deg, #b8894a, #e3c27a); border-color: #b8894a; color: #2a1b06; }
+.tpl-card__badge--limited { background: #7a1a2b; border-color: #7a1a2b; color: #fff; }
+.tpl-card__badge--bestseller { background: #b4410f; border-color: #b4410f; color: #fff; }
+
+.tpl-empty { display: grid; justify-items: center; gap: var(--sp-3, 1rem); grid-column: 1 / -1; text-align: center; }
+.tpl-empty p { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tpl-card { animation: none; }
+}

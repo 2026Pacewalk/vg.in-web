@@ -8,6 +8,7 @@ import { scriptFontClasses } from '@/components/invite/shared/scriptFonts';
 import { TEMPLATES, getTemplate } from '@/lib/templates';
 import { SITE_URL } from '@/lib/supabase/config';
 import { isLang } from '@/lib/i18n';
+import { OCCASION_COPY, displayNames, templateOccasion } from '@/lib/occasions';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -22,9 +23,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const template = getTemplate(slug);
   if (!template) return { title: 'Template not found' };
 
-  const { a, b, human, venue, city } = template.demo;
-  const title = `${template.name} — ${a} & ${b}`;
-  const description = `${human} · ${venue}, ${city}. A live demo of the ${template.name} wedding invitation website by VideoGiri.`;
+  const { human, venue, city } = template.demo;
+  const occasion = OCCASION_COPY[templateOccasion(template)].short.toLowerCase();
+  const title = `${template.name} — ${displayNames(template.demo)}`;
+  const description = `${human} · ${venue}, ${city}. A live demo of the ${template.name} ${occasion} invitation website by VideoGiri.`;
 
   return {
     title,

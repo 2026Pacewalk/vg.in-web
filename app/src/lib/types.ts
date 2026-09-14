@@ -19,7 +19,18 @@ export type GateKind =
   | 'phulkari'  // Anand Karaj — embroidered cloth draws aside
   | 'temple'    // Temple Bells — temple doors swing, bells ring
   | 'agni'      // Saat Phere — seven diyas light around a fire, one per phera
-  | 'line';     // Peacock Blue — a single hairline draws and splits
+  | 'line'      // Peacock Blue — a single hairline draws and splits
+  | 'door'      // Shahi Lavender — palace doors swing open onto the lake
+  | 'seal';     // Prem Darbar — a wax seal breaks and the envelope flap lifts
+
+/** What the invitation is for. Wedding when absent. See `lib/occasions.ts`. */
+export type Occasion = 'wedding' | 'engagement' | 'birthday' | 'anniversary' | 'housewarming' | 'baby-shower';
+
+/**
+ * A gallery badge. Only claims the catalogue can back: "new" is set by hand on
+ * recent designs; popularity badges need real sales data before they are used.
+ */
+export type TemplateBadge = 'new' | 'limited' | 'bestseller';
 
 /** One ceremony in the invitation timeline. */
 export interface EventItem {
@@ -87,6 +98,12 @@ export interface InviteContent {
   essentials: Essential[];
 
   // ---- Optional, template-specific ----------------------------------------
+  /** What this invitation is for. Copied from the template; wedding when absent. */
+  occasion?: Occasion;
+  /** Birthday: the age being celebrated, e.g. "1st" or "60th". */
+  age?: string;
+  /** Anniversary: the years being celebrated, e.g. "25". */
+  years?: string;
   /** Short line under the names, e.g. "Are getting married". */
   tagline?: string;
   /** An opening invocation — Bismillah, Ik Onkar, a Sanskrit shloka. */
@@ -121,6 +138,12 @@ export interface InviteContent {
   lon?: number;
   /** Live-stream URL for guests who cannot travel. */
   streamUrl?: string;
+  /** What to wear, shown as a guest-information card. */
+  dressCode?: { women?: string; men?: string };
+  /** Accommodation note. */
+  stay?: string;
+  /** Gift preferences. */
+  gifts?: string;
 }
 
 /** CSS custom property overrides, e.g. { "--bg": "#200409" }. */
@@ -141,13 +164,17 @@ export interface TemplateDef {
   metaIcon: string;
   meta: string;
   gate: GateKind;
+  /** Which occasion this design is for. Wedding when absent. */
+  occasion?: Occasion;
+  /** Optional gallery badge. */
+  badge?: TemplateBadge;
   /** Palette used by the gallery card preview. */
   card: {
     bg: string;
     ink: string;
     accent: string;
     /** Which mini-preview treatment the gallery card uses. */
-    layout: 'ornate' | 'stage' | 'airy' | 'magazine' | 'arch' | 'calm' | 'temple' | 'swiss';
+    layout: 'ornate' | 'stage' | 'airy' | 'magazine' | 'arch' | 'calm' | 'temple' | 'swiss' | 'lavender' | 'darbar';
   };
   demo: InviteContent;
 }

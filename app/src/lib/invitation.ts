@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, getUser, isAdmin } from '@/lib/supabase/server';
+import { isPastPrivateDate } from '@/lib/expiry';
 import type { InvitationRow, InviteGroupRow, RsvpRow } from '@/lib/types';
 
 export interface LoadedInvitation {
@@ -9,6 +10,8 @@ export interface LoadedInvitation {
   group: InviteGroupRow | null;
   /** True when a passcode is set and this guest has not entered it. */
   locked: boolean;
+  /** True once the celebration ended more than PRIVATE_AFTER_DAYS ago. */
+  expired: boolean;
   /** Messages the couple has approved for the public wishes wall. */
   wishes: Pick<RsvpRow, 'id' | 'name' | 'message'>[];
 }
@@ -41,6 +44,10 @@ export async function loadInvitation(
     templates: { slug: string } | null;
   };
   const invitation = row as InvitationRow;
+
+  // Measured on the whole celebration, before a segment narrows the events —
+  // otherwise the office link would go private before the family's.
+  const expired = isPastPrivateDate(invitation.content);
 
   // ---- guest segment ------------------------------------------------------
   let group: InviteGroupRow | null = null;
@@ -92,8 +99,21 @@ export async function loadInvitation(
     templateSlug: templates?.slug ?? 'royal-lotus',
     group,
     locked,
+    expired,
     wishes,
   };
+}
+
+/**
+ * Whether this viewer should get the "celebration has passed" page. The couple
+ * and the studio keep seeing the invitation; everyone else does not. The
+ * session lookups only run once an invitation has actually gone private.
+ */
+export async function hiddenAfterCelebration(loaded: LoadedInvitation): Promise<boolean> {
+  if (!loaded.expired) return false;
+  const user = await getUser();
+  if (user && user.id === loaded.invitation.user_id) return false;
+  return !(await isAdmin());
 }
 
 /** Best-effort view counter. Never block rendering on it. */

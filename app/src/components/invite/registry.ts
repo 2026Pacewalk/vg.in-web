@@ -17,6 +17,8 @@ const REGISTRY: Record<string, ComponentType<TemplateProps>> = {
   'anand-karaj': dynamic(() => import('./templates/AnandKaraj').then((m) => m.AnandKaraj)),
   'temple-bells': dynamic(() => import('./templates/TempleBells').then((m) => m.TempleBells)),
   'peacock-blue': dynamic(() => import('./templates/PeacockBlue').then((m) => m.PeacockBlue)),
+  'shahi-lavender': dynamic(() => import('./templates/ShahiLavender').then((m) => m.ShahiLavender)),
+  'prem-darbar': dynamic(() => import('./templates/PremDarbar').then((m) => m.PremDarbar)),
 };
 
 export function getTemplateComponent(slug: string): ComponentType<TemplateProps> | null {

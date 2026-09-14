@@ -67,6 +67,13 @@
 }
 .auth-alt a { color: var(--gold-700); font-weight: 500; }
 .auth-alt a:hover { text-decoration: underline; }
+.auth-forgot {
+  justify-self: end;
+  font-size: var(--t-xs);
+  color: var(--gold-700);
+  font-weight: 500;
+}
+.auth-forgot:hover { text-decoration: underline; }
 .auth-back {
   display: inline-flex; align-items: center; gap: 0.4em;
   font-size: var(--t-xs); letter-spacing: 0.16em; text-transform: uppercase;

@@ -6,9 +6,11 @@ import { LangProvider } from '@/components/invite/shared/LangContext';
 import { LangSwitch } from '@/components/invite/shared/LangSwitch';
 import { scriptFontClasses } from '@/components/invite/shared/scriptFonts';
 import { PasscodeGate } from '@/components/invite/PasscodeGate';
-import { loadInvitation, countView } from '@/lib/invitation';
+import { CelebrationPassed } from '@/components/invite/CelebrationPassed';
+import { loadInvitation, countView, hiddenAfterCelebration } from '@/lib/invitation';
 import { SITE_URL } from '@/lib/supabase/config';
 import { isLang } from '@/lib/i18n';
+import { headline } from '@/lib/occasions';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -21,6 +23,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const c = loaded.invitation.content;
 
+  // Gone private: nothing about the couple goes into the preview either.
+  if (await hiddenAfterCelebration(loaded)) {
+    return {
+      title: 'This celebration has passed',
+      robots: { index: false, follow: false },
+    };
+  }
+
   // A private invitation must not leak its details into a link preview.
   if (loaded.invitation.passcode) {
     return {
@@ -31,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const title = `${c.a} & ${c.b} are getting married`;
+  const title = headline(c);
   const description = `${c.human} · ${c.venue}, ${c.city}. Tap to open our invitation and RSVP.`;
 
   return {
@@ -55,6 +65,11 @@ export default async function PublishedInvitationPage({ params }: Props) {
   if (!loaded) notFound();
 
   const { invitation, templateSlug, locked } = loaded;
+
+  if (await hiddenAfterCelebration(loaded)) {
+    const l = invitation.content.lang;
+    return <CelebrationPassed lang={isLang(l) ? l : 'en'} />;
+  }
 
   if (locked) {
     return (

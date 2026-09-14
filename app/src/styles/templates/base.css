@@ -192,6 +192,52 @@
 }
 .gx__btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
 .gx__btn--quiet { border-color: color-mix(in srgb, currentColor 20%, transparent); opacity: 0.8; }
+.gx__text--pre { white-space: pre-line; }
+.gx__text strong { font-weight: 600; }
+
+/* Venue map spans the strip, so the embed is wide enough to read. */
+.gx__card--wide { grid-column: 1 / -1; }
+.gx__map {
+  margin-top: 0.9rem;
+  aspect-ratio: 16 / 9;
+  max-height: 340px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.gx__map iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* "Other calendars" disclosure — native <details>, so it works without JS. */
+.gx__more { margin-top: 0.8rem; font-size: 0.8rem; }
+.gx__more summary {
+  cursor: pointer;
+  width: fit-content;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  border-radius: 4px;
+}
+.gx__more summary:focus-visible,
+.gx__cal a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.gx__cal { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.55rem; }
+.gx__cal li {
+  display: grid;
+  gap: 0.2rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+.gx__cal-name { opacity: 0.85; }
+.gx__cal-links { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; }
+.gx__cal a {
+  opacity: 0.72;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+}
+.gx__cal a:hover { opacity: 1; }
 
 /* ---------------- Wishes wall ----------------
    Blessings the couple has approved. Same currentColor approach as the

@@ -286,7 +286,7 @@ export function GrandCelebration({
           <div className="gc-wrap">
             <div data-reveal>
               {show('wishes') && <WishesWall wishes={wishes} />}
-              <GuestExtras content={content} inviteSlug={inviteSlug} previewSlug={previewSlug} />
+              <GuestExtras content={content} inviteSlug={inviteSlug} previewSlug={previewSlug} hideTravel />
             </div>
           </div>
         </section>

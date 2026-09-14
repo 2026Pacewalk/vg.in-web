@@ -1,7 +1,11 @@
 import Link from 'next/link';
 import { Icon } from '@/components/Icons';
+import { FaqList } from '@/components/site/FaqList';
+import { HowItWorksDemo } from '@/components/site/HowItWorksDemo';
 import { TemplateGallery } from '@/components/site/TemplateGallery';
+import { HOME_FAQS } from '@/lib/faq';
 import { TEMPLATES } from '@/lib/templates';
+import { TESTIMONIALS } from '@/lib/testimonials';
 import { PLANS } from '@/lib/types';
 
 const STATS = [
@@ -9,6 +13,16 @@ const STATS = [
   ['4.9 / 5', 'Couple rating'],
   ['24 hrs', 'Typical turnaround'],
   ['Since 2016', 'Crafting digital invites'],
+];
+
+/** Slugs match what /templates?occasion= accepts. */
+const OCCASIONS: [slug: string, label: string, icon: string, note: string][] = [
+  ['wedding', 'Wedding', 'i-mandala', 'Every ceremony, one link'],
+  ['engagement', 'Engagement', 'i-rings', 'Roka, sagai, ring ceremony'],
+  ['birthday', 'Birthday', 'i-glass', 'First birthdays to sixtieths'],
+  ['anniversary', 'Anniversary', 'i-lotus', 'Silver, golden, every year'],
+  ['housewarming', 'Housewarming', 'i-bell', 'Griha pravesh'],
+  ['baby-shower', 'Baby Shower', 'i-moon', 'Godh bharai'],
 ];
 
 const STEPS = [
@@ -29,6 +43,26 @@ const FEATURES = [
   ['i-chart', 'You can see it working', 'Views on your invitation and responses as they arrive, with headcount per ceremony — not a guess the week before.'],
 ];
 
+const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+
+/** The cheapest plan, so the comparison never drifts from real pricing. */
+const FROM_PRICE = Math.min(...PLANS.map((p) => p.priceInr));
+
+/**
+ * Printed-card figures are typical Indian market ranges, not quotes — the
+ * footnote under the table says so. Keep them conservative.
+ */
+const PAPER_VS_DIGITAL: [string, string, string][] = [
+  ['Cost per invitation', '₹20 – ₹150 a card, more for boxed sets', 'One price, however many guests'],
+  ['Invitations for 300 guests', '₹6,000 – ₹45,000 in printing alone', `From ${inr(FROM_PRICE)} in total`],
+  ['Getting it to guests', 'Hand delivery, or ₹40 – ₹150 a courier parcel', 'Instantly, on WhatsApp'],
+  ['Guests abroad', 'International courier, ₹1,500+ an envelope', 'The same link'],
+  ['Lead time', '1 – 3 weeks for design, proofs and printing', 'Live the day you publish'],
+  ['A venue or time changes', 'Reprint, or call everyone', 'Edit once, updated for everyone'],
+  ['Knowing who is coming', 'Phone calls and guesswork', 'Live RSVP list with headcount'],
+  ['Directions to the venue', 'An address printed on the card', 'One-tap Google Maps'],
+];
+
 /**
  * A category comparison rather than a callout at any one competitor — the
  * claims are about the common feature set, and the footnote says so.
@@ -42,31 +76,6 @@ const VS_SITES: [string, boolean, string][] = [
   ['Headcount per ceremony, measured', false, 'You are counting on WhatsApp'],
   ['CSV export for your caterer', false, 'Not offered'],
   ['Passcode-protected invitation', false, 'Not offered'],
-  ['Stays live for two years', false, 'Many expire after the wedding'],
-];
-
-const COMPARE: [string, string, string, string][] = [
-  ['Track who is coming', 'Phone calls', 'Phone calls', 'Live RSVP list'],
-  ['Change a venue or time', 'Reprint everything', 'Resend to everyone', 'Updates instantly'],
-  ['Directions to each venue', 'Written address', 'Written address', 'One-tap Maps'],
-  ['Countdown & photo gallery', '—', '—', 'Included'],
-  ['Share with 500 guests', 'Courier & cost per card', 'Free', 'Free — one link'],
-  ['Cost for 500 guests', '₹25,000+', '₹1,500 approx', 'From ₹999 total'],
-];
-
-const QUOTES = [
-  ['We sent one link to the family group and by night we knew exactly how many were coming for Sangeet. My mother stopped calling people to confirm.', 'Ritika & Aman', 'Ludhiana'],
-  ['The lotus opening made my cousins record their screens and send it back to us. Nobody had seen an invitation do that before.', 'Shreya & Nikhil', 'Jaipur'],
-  ['Our venue changed eleven days before the wedding. One message and the link was corrected. No reprinting, no panic.', 'Harleen & Gurjot', 'Chandigarh'],
-];
-
-const FAQS = [
-  ['How long does my invitation link stay live?', 'Two years from the day we publish it, included in the price. Most couples keep it as a keepsake well past the wedding — we will remind you before it expires and renewal is nominal.'],
-  ['Can we change details after sending it to guests?', 'Yes, and this is the main reason couples move away from print. Edit it yourself from your dashboard and it goes live at once. The link never changes, so anyone who already has it sees the updated details.'],
-  ['Do guests need to install anything?', 'No. It opens in any phone browser straight from WhatsApp. It is built to load quickly even on a weak connection, and works equally well for guests abroad.'],
-  ['Can you add Hindi, Punjabi or Tamil text?', 'Yes. We regularly set invitations in Hindi, Punjabi, Gujarati, Marathi, Tamil, Telugu and Bengali, either alongside English or on their own.'],
-  ['How do we get the RSVP list?', 'Your dashboard shows every response with name, phone number, headcount and message, downloadable as a CSV for your caterer and venue.'],
-  ['What do you need from us to start?', 'Names, the ceremony schedule with venues, a few photographs, and your preferred template. That is enough to publish.'],
 ];
 
 export default function HomePage() {
@@ -152,12 +161,40 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ---------- Occasions ---------- */}
+      <section className="section occasions-band" style={{ background: 'var(--paper-warm)' }}>
+        <div className="wrap">
+          <div className="section-head center" data-reveal>
+            <span className="eyebrow">For every occasion</span>
+            <h2>Not just weddings</h2>
+            <p className="lede">
+              The same living invitation, RSVP list and one-tap directions — for every celebration
+              your family hosts.
+            </p>
+          </div>
+          <ul className="occasions" data-stagger="70">
+            {OCCASIONS.map(([slug, label, icon, note]) => (
+              <li key={slug} data-reveal>
+                <Link className="occasion" href={`/templates?occasion=${slug}`}>
+                  <span className="occasion__icon"><Icon name={icon} /></span>
+                  <span className="occasion__name">{label}</span>
+                  <span className="occasion__note">{note}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* ---------- How it works ---------- */}
-      <section className="section" style={{ background: 'var(--paper-warm)' }}>
+      <section className="section">
         <div className="wrap">
           <div className="section-head center" data-reveal>
             <span className="eyebrow">How it works</span>
             <h2>Your invitation, live in minutes</h2>
+          </div>
+          <div data-reveal>
+            <HowItWorksDemo />
           </div>
           <div className="steps" data-stagger="110">
             {STEPS.map(([title, body]) => (
@@ -171,7 +208,7 @@ export default function HomePage() {
       </section>
 
       {/* ---------- Features ---------- */}
-      <section className="section">
+      <section className="section" style={{ background: 'var(--paper-warm)' }}>
         <div className="wrap">
           <div className="section-head center" data-reveal>
             <span className="eyebrow">What&rsquo;s inside</span>
@@ -189,40 +226,46 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ---------- Compare ---------- */}
-      <section className="section" style={{ background: 'var(--paper-warm)' }}>
+      {/* ---------- Paper vs digital ---------- */}
+      <section className="section">
         <div className="wrap">
           <div className="section-head center" data-reveal>
-            <span className="eyebrow">Compare</span>
-            <h2>Paper card, PDF, or a living invitation</h2>
+            <span className="eyebrow">Paper vs digital</span>
+            <h2>What a printed card really costs</h2>
+            <p className="lede">
+              Printing is only the start. Add delivery, reprints and a week of phone calls to
+              find out who is coming.
+            </p>
           </div>
           <div className="compare-scroll" data-reveal>
             <table className="compare">
               <thead>
                 <tr>
                   <th scope="col">&nbsp;</th>
-                  <th scope="col">Printed card</th>
-                  <th scope="col">PDF on WhatsApp</th>
-                  <th scope="col" className="col-vg">VideoGiri website</th>
+                  <th scope="col">Printed cards</th>
+                  <th scope="col" className="col-vg">VideoGiri digital invitation</th>
                 </tr>
               </thead>
               <tbody>
-                {COMPARE.map(([label, a, b, c]) => (
+                {PAPER_VS_DIGITAL.map(([label, paper, digital]) => (
                   <tr key={label}>
                     <th scope="row">{label}</th>
-                    <td className="no">{a}</td>
-                    <td className={b === 'Free' ? 'col-vg yes' : 'no'}>{b}</td>
-                    <td className="col-vg yes">{c}</td>
+                    <td className="no">{paper}</td>
+                    <td className="col-vg yes">{digital}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p className="center form-note" style={{ marginTop: 'var(--sp-4)' }} data-reveal>
+            Printed-card figures are typical ranges in India and vary with city, paper, finish and
+            quantity. VideoGiri prices are from our current plans, paid once.
+          </p>
         </div>
       </section>
 
       {/* ---------- Versus other invite sites ---------- */}
-      <section className="section">
+      <section className="section" style={{ background: 'var(--paper-warm)' }}>
         <div className="wrap">
           <div className="section-head center" data-reveal>
             <span className="eyebrow">The difference</span>
@@ -268,7 +311,8 @@ export default function HomePage() {
             <span className="eyebrow">Simple pricing</span>
             <h2>One payment. No subscription.</h2>
             <p className="lede">
-              Every plan includes hosting for two years, unlimited guests, and a live RSVP list.
+              Every plan includes unlimited guests, unlimited edits until your event, and a live
+              RSVP list.
             </p>
           </div>
           <div className="plans" data-stagger="90">
@@ -281,7 +325,7 @@ export default function HomePage() {
                 {plan.featured && <span className="plan__flag">Most chosen</span>}
                 <h3 className="plan__name">{plan.name}</h3>
                 <p className="plan__price">
-                  ₹{plan.priceInr.toLocaleString('en-IN')} <small>one-time</small>
+                  {inr(plan.priceInr)} <small>one-time</small>
                 </p>
                 <p className="plan__note">{plan.note}</p>
                 <ul className="plan__list">
@@ -304,41 +348,39 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ---------- Testimonials ---------- */}
-      <section className="section" style={{ background: 'var(--paper-warm)' }}>
-        <div className="wrap">
-          <div className="section-head center" data-reveal>
-            <span className="eyebrow">Kind words</span>
-            <h2>Loved by couples and their mothers</h2>
+      {/* ---------- Testimonials (renders nothing until real ones are added) ---------- */}
+      {TESTIMONIALS.length > 0 && (
+        <section className="section" style={{ background: 'var(--paper-warm)' }}>
+          <div className="wrap">
+            <div className="section-head center" data-reveal>
+              <span className="eyebrow">Kind words</span>
+              <h2>From the families we have worked with</h2>
+            </div>
+            <div className="quotes" data-stagger="90">
+              {TESTIMONIALS.map((t) => (
+                <blockquote className="quote" key={`${t.name}-${t.quote.slice(0, 24)}`} data-reveal>
+                  <p>{t.quote}</p>
+                  <footer className="quote__who">
+                    <strong>{t.name}</strong> {[t.occasion, t.city].filter(Boolean).join(' · ')}
+                  </footer>
+                </blockquote>
+              ))}
+            </div>
           </div>
-          <div className="quotes" data-stagger="90">
-            {QUOTES.map(([text, who, city]) => (
-              <blockquote className="quote" key={who} data-reveal>
-                <p>{text}</p>
-                <footer className="quote__who">
-                  <strong>{who}</strong> {city}
-                </footer>
-              </blockquote>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ---------- FAQ ---------- */}
       <section className="section">
         <div className="wrap-narrow">
           <div className="section-head center" data-reveal>
             <span className="eyebrow">Questions</span>
-            <h2>Everything couples ask us</h2>
+            <h2>Everything families ask us</h2>
           </div>
-          <div className="faq" data-reveal>
-            {FAQS.map(([q, a]) => (
-              <details key={q}>
-                <summary>{q}</summary>
-                <p className="faq__a">{a}</p>
-              </details>
-            ))}
-          </div>
+          <FaqList items={HOME_FAQS} />
+          <p className="center" style={{ marginTop: 'var(--sp-5)' }} data-reveal>
+            <Link className="btn btn--ghost" href="/faq">See all questions</Link>
+          </p>
         </div>
       </section>
 

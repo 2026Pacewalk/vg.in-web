@@ -2,16 +2,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icon } from '@/components/Icons';
 import { PLANS } from '@/lib/types';
+import { planPriceInr } from '@/lib/plans';
+import { PRIVATE_AFTER_DAYS } from '@/lib/expiry';
 
 export const metadata: Metadata = {
   title: 'Pricing',
   description:
-    'VideoGiri wedding invitation website pricing. Signature ₹999, Royal ₹2,499, Bespoke ₹5,899. One payment, no subscription, hosting included for two years.',
+    'VideoGiri wedding invitation website pricing. Signature ₹999, Royal ₹2,499, Bespoke ₹5,899. One payment, no subscription.',
 };
 
 const INCLUDED = [
   ['i-clock', 'Live in minutes', 'Build it yourself in the editor, or send your details and we will set it up within 24 working hours.'],
-  ['i-globe', 'Two years of hosting', 'Your link stays live well past the wedding, at no extra cost. Keep it as a keepsake.'],
+  ['i-globe', 'Hosting included', `Your link stays live until ${PRIVATE_AFTER_DAYS} days after the celebration, at no extra cost. Then it goes private, and you keep it in your dashboard.`],
   ['i-rsvp', 'Unlimited guests', 'Share with fifty people or five thousand. There is no per-guest charge, ever.'],
   ['i-phone', 'WhatsApp support', 'A real designer on chat, not a ticket queue. Most changes are done the same day.'],
   ['i-map', 'Maps on every venue', 'Each ceremony links straight into Google Maps so nobody has to call and ask.'],
@@ -20,10 +22,10 @@ const INCLUDED = [
 
 const FAQS = [
   ['Do I pay before seeing anything?', 'No. Create your invitation and preview it in full first. You pay only when you are ready to publish and share it.'],
-  ['Is there a monthly fee?', 'None. It is a single payment, and hosting for the first two years is included in that price.'],
+  ['Is there a monthly fee?', `None. It is a single payment, and hosting is included until ${PRIVATE_AFTER_DAYS} days after the celebration.`],
   ['How many changes are included?', 'On Signature, three rounds of designer edits — though you can edit it yourself any time. On Royal and Bespoke, unlimited.'],
   ['Can I upgrade later?', 'Yes. If you start on Signature and later want the interactive opening or the RSVP dashboard, you pay only the difference.'],
-  ['What payment methods do you accept?', 'UPI, bank transfer, and all major cards. You will receive a GST invoice for every order.'],
+  ['What payment methods do you accept?', 'UPI, cards and netbanking, through Razorpay. [To confirm: whether a GST invoice is issued for every order]'],
 ];
 
 export default function PricingPage() {
@@ -34,7 +36,7 @@ export default function PricingPage() {
           <span className="eyebrow" data-reveal>Pricing</span>
           <h1 data-reveal style={{ ['--delay' as string]: '80ms' }}>One payment. No subscription.</h1>
           <p className="lede" data-reveal style={{ ['--delay' as string]: '160ms' }}>
-            Every plan includes hosting for two years, unlimited guests, and a live RSVP list.
+            Every plan includes unlimited guests and a live RSVP list. Your invitation stays live until {PRIVATE_AFTER_DAYS} days after the celebration, then goes private — you keep access in your dashboard.
           </p>
         </div>
       </section>
@@ -65,7 +67,10 @@ export default function PricingPage() {
             ))}
           </div>
           <p className="center form-note" style={{ marginTop: 'var(--sp-4)' }} data-reveal>
-            Prices include GST. Hosting renews free for the first two years.
+            Signature is priced by the design you choose, from ₹{planPriceInr('signature').toLocaleString('en-IN')}. Start there and move to Royal later by paying only the difference.
+          </p>
+          <p className="center form-note" data-reveal>
+            [To confirm: whether prices include GST]
           </p>
         </div>
       </section>

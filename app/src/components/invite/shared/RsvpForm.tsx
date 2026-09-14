@@ -19,6 +19,11 @@ interface RsvpFormProps {
   block: string;
   /** Submit label — templates use their own voice. */
   submitLabel?: string;
+  /**
+   * Mark each line of the form for the scroll reveal, so it fills in one field
+   * at a time as the guest scrolls down it. Off unless a template asks.
+   */
+  reveal?: boolean;
 }
 
 /**
@@ -32,6 +37,7 @@ export function RsvpForm({
   deadline,
   block,
   submitLabel,
+  reveal,
 }: RsvpFormProps) {
   const t = useT();
   // Resolved after the hook, so the fallback follows the chosen language.
@@ -41,6 +47,7 @@ export function RsvpForm({
   const [busy, setBusy] = useState(false);
 
   const e = (name: string) => `${block}__${name}`;
+  const rv = reveal ? 'field' : undefined;
   const isDemo = !invitationId;
 
   async function handleSubmit(ev: React.FormEvent<HTMLFormElement>) {
@@ -56,6 +63,12 @@ export function RsvpForm({
 
     if (!name) {
       setError('Please tell us your name.');
+      return;
+    }
+
+    const email = String(data.get('email') ?? '').trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError(t('Please enter a valid email address.'));
       return;
     }
 
@@ -80,6 +93,7 @@ export function RsvpForm({
           groupId,
           name,
           phone: String(data.get('phone') ?? ''),
+          email,
           attending,
           guests: Number(data.get('guests') ?? 1),
           events: data.getAll('events').map(String),
@@ -105,22 +119,34 @@ export function RsvpForm({
       {error && <p className={e('error')} role="alert">{error}</p>}
 
       <div className={e('grid')}>
-        <p className={e('field')}>
+        <p className={e('field')} data-reveal={rv}>
           <label htmlFor="rsvp-name">{t('Full name')}</label>
           <input id="rsvp-name" name="name" type="text" placeholder={t('Your name')} autoComplete="name" required />
         </p>
-        <p className={e('field')}>
+        <p className={e('field')} data-reveal={rv}>
           <label htmlFor="rsvp-phone">{t('Phone number')}</label>
           <input id="rsvp-phone" name="phone" type="tel" placeholder="+91 " autoComplete="tel" />
         </p>
-        <p className={e('field')}>
+        <p className={e('field')} data-reveal={rv}>
+          <label htmlFor="rsvp-email">{t('Email (optional)')}</label>
+          <input
+            id="rsvp-email"
+            name="email"
+            type="email"
+            inputMode="email"
+            placeholder="you@example.com"
+            autoComplete="email"
+            maxLength={254}
+          />
+        </p>
+        <p className={e('field')} data-reveal={rv}>
           <label htmlFor="rsvp-attending">{t('Will you attend?')}</label>
           <select id="rsvp-attending" name="attending" defaultValue="yes">
             <option value="yes">{t('Joyfully accept')}</option>
             <option value="no">{t('Regretfully decline')}</option>
           </select>
         </p>
-        <p className={e('field')}>
+        <p className={e('field')} data-reveal={rv}>
           <label htmlFor="rsvp-guests">{t('Number of guests')}</label>
           <select id="rsvp-guests" name="guests" defaultValue="1">
             {['1', '2', '3', '4', '5', '6'].map((n) => (
@@ -131,7 +157,7 @@ export function RsvpForm({
       </div>
 
       {events.length > 0 && (
-        <fieldset className={e('events')}>
+        <fieldset className={e('events')} data-reveal={rv}>
           <legend>{t('Which ceremonies will you join?')}</legend>
           <div className={e('chips')}>
             {events.map((item) => (
@@ -144,16 +170,16 @@ export function RsvpForm({
         </fieldset>
       )}
 
-      <p className={`${e('field')} ${e('field--wide')}`}>
+      <p className={`${e('field')} ${e('field--wide')}`} data-reveal={rv}>
         <label htmlFor="rsvp-msg">{t('A message for the couple')}</label>
         <textarea id="rsvp-msg" name="message" placeholder={t('Blessings, wishes, or a song request')} />
       </p>
 
-      <button className={e('submit')} type="submit" disabled={busy}>
+      <button className={e('submit')} type="submit" disabled={busy} data-reveal={rv}>
         {busy ? t('Sending…') : submit}
       </button>
 
-      <p className={e('note')}>
+      <p className={e('note')} data-reveal={rv}>
         {t('Kindly respond by')} {deadline}.
       </p>
     </form>

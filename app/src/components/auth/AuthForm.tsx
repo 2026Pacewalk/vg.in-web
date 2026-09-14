@@ -10,7 +10,11 @@ type Mode = 'login' | 'signup';
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const params = useSearchParams();
-  const [error, setError] = useState<string | null>(null);
+  // /auth/callback sends people here with ?error=auth when an email link
+  // (confirmation or password reset) has expired or was already used.
+  const [error, setError] = useState<string | null>(
+    params.get('error') === 'auth' ? 'That link has expired or was already used. Please try again.' : null,
+  );
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -119,6 +123,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
             autoComplete={isSignup ? 'new-password' : 'current-password'}
             required
           />
+          {!isSignup && (
+            <Link className="auth-forgot" href="/forgot-password">Forgot password?</Link>
+          )}
         </div>
 
         <button className="btn btn--block" type="submit" disabled={busy}>

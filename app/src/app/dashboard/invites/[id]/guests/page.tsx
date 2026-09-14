@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Icon } from '@/components/Icons';
 import { GuestGroups } from '@/components/app/GuestGroups';
+import { limitsFor } from '@/lib/plans';
 import { createClient, getUser, isAdmin } from '@/lib/supabase/server';
 import { SITE_URL } from '@/lib/supabase/config';
 import type { InvitationRow, InviteGroupRow, RsvpRow } from '@/lib/types';
@@ -16,7 +17,7 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
 
   const { data } = await supabase
     .from('invitations')
-    .select('id, slug, content, passcode, user_id')
+    .select('id, slug, content, passcode, user_id, plan')
     .eq('id', id)
     .single();
 
@@ -26,8 +27,9 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
   const user = await getUser();
   const admin = await isAdmin();
   const invitation = data as unknown as Pick<
-    InvitationRow, 'id' | 'slug' | 'content' | 'passcode' | 'user_id'
+    InvitationRow, 'id' | 'slug' | 'content' | 'passcode' | 'user_id' | 'plan'
   >;
+  const limits = limitsFor(invitation.plan);
   if (!user || (invitation.user_id !== user.id && !admin)) notFound();
 
   const { data: groupData } = await supabase
@@ -80,6 +82,8 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
         groups={groups}
         counts={counts}
         passcode={invitation.passcode}
+        canAddGroups={limits.guestGroups}
+        canSetPasscode={limits.passcode}
       />
     </>
   );

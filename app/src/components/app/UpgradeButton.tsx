@@ -11,6 +11,10 @@ interface Props {
   couple: string;
   email?: string;
   phone?: string;
+  /** Button text. Defaults to "Pay ₹X — Plan". */
+  label?: string;
+  /** Button style, e.g. "btn--ghost" for the lesser option. */
+  variant?: string;
 }
 
 declare global {
@@ -46,6 +50,8 @@ export function UpgradeButton({
   couple,
   email,
   phone,
+  label,
+  variant = 'btn--primary',
 }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -74,11 +80,18 @@ export function UpgradeButton({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? 'Could not start checkout.');
 
+      if (data.settled) {
+        // Already covered by earlier payments — nothing to charge.
+        router.refresh();
+        return;
+      }
+
       if (data.sandbox) {
         // No Razorpay keys configured — development only.
         const go = window.confirm(
           `Test mode — no payment gateway is configured.\n\n` +
-            `Simulate paying ₹${data.amountInr.toLocaleString('en-IN')} for the ${data.plan} plan?`,
+            `Simulate paying ₹${data.amountInr.toLocaleString('en-IN')} ` +
+            `${data.upgrade ? 'to upgrade to' : 'for'} the ${data.plan} plan?`,
         );
         if (!go) return;
         await confirm(data.orderId);
@@ -94,7 +107,7 @@ export function UpgradeButton({
         amount: data.amount,
         currency: data.currency,
         name: 'VideoGiri',
-        description: `${data.plan} plan — ${couple}`,
+        description: `${data.upgrade ? 'Upgrade to ' : ''}${data.plan} plan — ${couple}`,
         prefill: { email: email ?? '', contact: phone ?? '' },
         theme: { color: '#8a1b33' },
         handler: async (r: Record<string, string>) => {
@@ -118,8 +131,8 @@ export function UpgradeButton({
 
   return (
     <>
-      <button type="button" className="btn btn--primary" onClick={start} disabled={busy}>
-        {busy ? 'Opening…' : `Pay ₹${amountInr.toLocaleString('en-IN')} — ${planName}`}
+      <button type="button" className={`btn ${variant}`} onClick={start} disabled={busy}>
+        {busy ? 'Opening…' : label ?? `Pay ₹${amountInr.toLocaleString('en-IN')} — ${planName}`}
       </button>
       {error && <p className="photo__msg photo__msg--bad">{error}</p>}
     </>

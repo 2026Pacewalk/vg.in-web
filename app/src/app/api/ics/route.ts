@@ -1,4 +1,5 @@
-import { loadInvitation } from '@/lib/invitation';
+import { loadInvitation, hiddenAfterCelebration } from '@/lib/invitation';
+import { OCCASION_COPY, displayNames, occasionOf } from '@/lib/occasions';
 import { buildIcs } from '@/lib/ics';
 import { getTemplate } from '@/lib/templates';
 import { SITE_URL } from '@/lib/supabase/config';
@@ -24,8 +25,9 @@ export async function GET(request: Request) {
     }
   } else if (slug) {
     const loaded = await loadInvitation(slug);
-    // Never hand out a calendar file for a passcode-protected invitation.
-    if (loaded && !loaded.locked) {
+    // Never hand out a calendar file for a passcode-protected invitation, or
+    // for one that has gone private after its celebration.
+    if (loaded && !loaded.locked && !(await hiddenAfterCelebration(loaded))) {
       content = loaded.invitation.content;
       url = `${SITE_URL}/i/${slug}`;
     }
@@ -36,7 +38,7 @@ export async function GET(request: Request) {
   const ics = buildIcs({ content, eventName, url });
   if (!ics) return new Response('No date available for that event', { status: 404 });
 
-  const name = (eventName ?? `${content.a}-${content.b}-wedding`)
+  const name = (eventName ?? `${displayNames(content)}-${OCCASION_COPY[occasionOf(content)].short}`)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-');
 

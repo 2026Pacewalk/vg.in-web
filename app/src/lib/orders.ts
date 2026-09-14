@@ -1,4 +1,5 @@
 import { createPrivilegedClient } from '@/lib/supabase/server';
+import { planRank } from '@/lib/plans';
 import type { OrderRow } from '@/lib/types';
 
 /**
@@ -30,12 +31,43 @@ export async function markOrderPaid(
   if (error) return { ok: false, error: error.message };
 
   // The plan lives on the invitation because that is what the templates and
-  // the publish check read.
+  // the publish check read. It is the best plan any paid order bought, so a
+  // stale Signature checkout paid after a Royal upgrade can never downgrade.
   if (order.invitation_id) {
-    await db.from('invitations').update({ plan: order.plan }).eq('id', order.invitation_id);
+    const { plan } = await getPaidSummary(order.invitation_id);
+    await db
+      .from('invitations')
+      .update({ plan: plan ?? order.plan })
+      .eq('id', order.invitation_id);
   }
 
   return { ok: true, alreadyPaid: false };
+}
+
+/**
+ * What an invitation has paid so far: the total in rupees across every paid
+ * order (a first purchase plus any upgrades), and the best plan bought.
+ * `plan` is null when nothing has been paid.
+ */
+export async function getPaidSummary(
+  invitationId: string,
+): Promise<{ totalInr: number; plan: string | null }> {
+  const db = await createPrivilegedClient();
+  if (!db) return { totalInr: 0, plan: null };
+
+  const { data } = await db
+    .from('orders')
+    .select('plan, amount_inr, status')
+    .eq('invitation_id', invitationId)
+    .eq('status', 'paid');
+
+  let totalInr = 0;
+  let plan: string | null = null;
+  for (const o of (data ?? []) as Pick<OrderRow, 'plan' | 'amount_inr'>[]) {
+    totalInr += o.amount_inr || 0;
+    if (plan === null || planRank(o.plan) > planRank(plan)) plan = o.plan;
+  }
+  return { totalInr, plan };
 }
 
 /** True when this invitation has been paid for. */

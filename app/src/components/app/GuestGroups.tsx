@@ -14,10 +14,26 @@ interface Props {
   /** RSVP counts keyed by group id, plus `__none` for the main link. */
   counts: Record<string, { responses: number; heads: number }>;
   passcode: string | null;
+  /** False on plans without separate guest links — existing segments stay, new ones cannot be added. */
+  canAddGroups?: boolean;
+  /** False on plans without passcode protection — an existing passcode can still be removed. */
+  canSetPasscode?: boolean;
+}
+
+function UpgradePrompt({ invitationId, children }: { invitationId: string; children: React.ReactNode }) {
+  return (
+    <div className="group-new">
+      <p className="hint" style={{ marginBottom: 'var(--sp-2)' }}>{children}</p>
+      <a className="btn btn--sm" href={`/dashboard/invites/${invitationId}#purchase`}>
+        Upgrade to Royal
+      </a>
+    </div>
+  );
 }
 
 export function GuestGroups({
   invitationId, inviteSlug, siteUrl, events, groups, counts, passcode,
+  canAddGroups = true, canSetPasscode = true,
 }: Props) {
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
@@ -126,6 +142,13 @@ export function GuestGroups({
         })}
 
         {/* ---- add ---- */}
+        {!canAddGroups ? (
+          <UpgradePrompt invitationId={invitationId}>
+            {groups.length > 0
+              ? 'Your existing segments keep working. Adding new ones is part of Royal — separate links per guest list, with a headcount for each.'
+              : 'Separate links per guest list are part of Royal — send the office one link and the family another.'}
+          </UpgradePrompt>
+        ) : (
         <div className="group-new">
           <div className="form-grid">
             <div className="field">
@@ -173,6 +196,7 @@ export function GuestGroups({
             Add segment
           </button>
         </div>
+        )}
       </section>
 
       {/* ---------------- Passcode ---------------- */}
@@ -187,6 +211,29 @@ export function GuestGroups({
           </div>
         </div>
 
+        {!canSetPasscode ? (
+          <>
+            <UpgradePrompt invitationId={invitationId}>
+              Passcode protection is part of Royal.
+            </UpgradePrompt>
+            {passcode && (
+              <div className="row-actions" style={{ marginTop: 'var(--sp-3)' }}>
+                <span className="badge badge--published" style={{ alignSelf: 'center' }}>
+                  Currently protected
+                </span>
+                <button
+                  className="btn btn--sm btn--ghost"
+                  type="button"
+                  disabled={pending}
+                  onClick={() => run(() => setPasscode(invitationId, ''), 'Passcode removed.')}
+                >
+                  Remove passcode
+                </button>
+              </div>
+            )}
+          </>
+        ) : (
+        <>
         <div className="field">
           <label htmlFor="passcode">Passcode</label>
           <input
@@ -213,6 +260,8 @@ export function GuestGroups({
             </span>
           )}
         </div>
+        </>
+        )}
       </section>
     </>
   );
