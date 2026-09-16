@@ -42,3 +42,17 @@
 @media (prefers-reduced-motion: reduce) {
   .tpl-card { animation: none; }
 }
+
+/* Peacock Blue — a fanned tail of feather eyes behind script names. */
+.mini--peacock { display: grid; place-content: center; justify-items: center; gap: 0.35rem; padding-top: 30%; text-align: center; overflow: hidden; }
+.mini__tail {
+  position: absolute; left: 50%; top: 42%; width: 150%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 30%, rgb(7 22 28 / 0.2) 31%),
+    repeating-conic-gradient(from -90deg at 50% 50%, #14805f 0deg 6deg, #1aa3a8 6deg 12deg, #0d3f78 12deg 15deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 28%, #000 30%, #000 60%, transparent 70%);
+  mask-image: radial-gradient(circle, transparent 28%, #000 30%, #000 60%, transparent 70%);
+  opacity: 0.55;
+}
+.mini__eye { position: absolute; left: 50%; top: 34%; width: 38px; height: 46px; translate: -50% -50%; border-radius: 50%; border: 2px solid; background: radial-gradient(ellipse at 50% 55%, #03142a 0 22%, #0d3f78 23% 42%, #1aa3a8 43% 70%, #8cc152 71%); }
+.mini--peacock .mini__script, .mini--peacock .mini__eyebrow { position: relative; }

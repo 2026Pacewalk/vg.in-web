@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { Icon } from '@/components/Icons';
-import { calendarLinks } from '@/lib/calendarLinks';
-import { OCCASION_COPY, occasionOf } from '@/lib/occasions';
 import type { InviteContent } from '@/lib/types';
 import { useT } from './LangContext';
 import { VenueMap } from './VenueMap';
+import { SaveTheDateCard } from './SaveTheDateCard';
 
 interface GuestExtrasProps {
   content: InviteContent;
@@ -26,14 +25,6 @@ interface Forecast {
   icon?: string;
 }
 
-const PROVIDERS = [
-  ['google', 'Google'],
-  ['outlook', 'Outlook.com'],
-  ['office365', 'Office 365'],
-  ['yahoo', 'Yahoo'],
-  ['ics', 'Apple / other'],
-] as const;
-
 /**
  * The practical strip a guest actually uses: put it in my calendar, tell me
  * what to wear, and let me watch if I cannot travel.
@@ -51,23 +42,6 @@ export function GuestExtras({ content, inviteSlug, previewSlug, hideTravel }: Gu
     : previewSlug
       ? `preview=${encodeURIComponent(previewSlug)}`
       : null;
-
-  // Ceremonies that carry a real start time can be added individually.
-  const datedEvents = content.events.filter((e) => e.startsAt);
-
-  // One row per addable date: the wedding day, then each dated ceremony.
-  const calendars = query
-    ? [
-        {
-          label: t(OCCASION_COPY[occasionOf(content)].dayLabel),
-          links: calendarLinks({ content, icsQuery: query }),
-        },
-        ...datedEvents.map((ev) => ({
-          label: ev.name,
-          links: calendarLinks({ content, eventName: ev.name, icsQuery: query }),
-        })),
-      ].filter((c) => c.links)
-    : [];
 
   const dress = content.dressCode;
   const hasGuestInfo = Boolean(
@@ -93,56 +67,7 @@ export function GuestExtras({ content, inviteSlug, previewSlug, hideTravel }: Gu
 
   return (
     <div className="gx">
-      {query && (
-        <div className="gx__card">
-          <span className="gx__icon"><Icon name="i-calendar" /></span>
-          <div className="gx__body">
-            <h3 className="gx__title">{t('Save the date')}</h3>
-            <p className="gx__text">{t('Add it to your calendar so it is not lost in the chat.')}</p>
-            <div className="gx__actions">
-              <a className="gx__btn" href={`/api/ics?${query}`}>
-                {t(OCCASION_COPY[occasionOf(content)].dayLabel)}
-              </a>
-              {datedEvents.map((ev) => (
-                <a
-                  key={ev.name}
-                  className="gx__btn gx__btn--quiet"
-                  href={`/api/ics?${query}&event=${encodeURIComponent(ev.name)}`}
-                >
-                  {ev.name}
-                </a>
-              ))}
-            </div>
-
-            {calendars.length > 0 && (
-              <details className="gx__more">
-                <summary>{t('Other calendars')}</summary>
-                <ul className="gx__cal">
-                  {calendars.map(({ label, links }) => (
-                    <li key={label}>
-                      <span className="gx__cal-name">{label}</span>
-                      <span className="gx__cal-links">
-                        {PROVIDERS.map(([key, name]) => (
-                          <a
-                            key={key}
-                            href={links![key]}
-                            aria-label={`${label}: ${name}`}
-                            {...(key === 'ics'
-                              ? {}
-                              : { target: '_blank', rel: 'noopener noreferrer' })}
-                          >
-                            {name}
-                          </a>
-                        ))}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-          </div>
-        </div>
-      )}
+      {query && <SaveTheDateCard content={content} query={query} />}
 
       {weather?.available && (
         <div className="gx__card">

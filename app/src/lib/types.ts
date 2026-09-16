@@ -174,7 +174,7 @@ export interface TemplateDef {
     ink: string;
     accent: string;
     /** Which mini-preview treatment the gallery card uses. */
-    layout: 'ornate' | 'stage' | 'airy' | 'magazine' | 'arch' | 'calm' | 'temple' | 'swiss' | 'lavender' | 'darbar';
+    layout: 'ornate' | 'stage' | 'airy' | 'magazine' | 'arch' | 'calm' | 'temple' | 'swiss' | 'lavender' | 'darbar' | 'peacock';
   };
   demo: InviteContent;
 }

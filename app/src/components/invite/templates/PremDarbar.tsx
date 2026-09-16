@@ -377,8 +377,8 @@ export function PremDarbar({
             </ul>
           )}
 
-          {icsHref && <SaveTheDate href={icsHref} label={t('Save the date')} />}
-          <p className="pd-date" data-reveal>{date}</p>
+          {/* The save-the-date card just below carries the date and every
+              calendar, so no second pill here. */}
 
           <div className="pd-extras" data-reveal>
             <GuestExtras content={content} inviteSlug={inviteSlug} previewSlug={previewSlug} />

@@ -8,7 +8,12 @@
 .tpl {
   min-height: 100vh;
   position: relative;
+  /* clip, not hidden: `hidden` on one axis turns the wrapper into a scroll
+     container, and the mouse wheel latched onto it instead of the page — so
+     wheel scrolling did nothing. `hidden` stays as the fallback for browsers
+     without clip. */
   overflow-x: hidden;
+  overflow-x: clip;
 }
 .tpl[data-open='false'] { height: 100vh; overflow: hidden; }
 
@@ -149,6 +154,8 @@
    Calendar, forecast and live-stream. Styled entirely from currentColor so
    the strip inherits each template's palette without eight stylesheets. */
 .gx {
+  /* Lets the save-the-date card lay itself out by its own width. */
+  container-type: inline-size;
   display: grid;
   gap: 1rem;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -238,6 +245,134 @@
   text-underline-offset: 3px;
 }
 .gx__cal a:hover { opacity: 1; }
+
+/* ---------------- Save the date ----------------
+   A tear-off calendar page beside the choices. Everything is drawn from
+   currentColor, so it sits in any template's palette. */
+.gx-std {
+  grid-template-columns: auto 1fr;
+  gap: clamp(1.1rem, 4vw, 2.2rem);
+  align-items: center;
+  padding: clamp(1.3rem, 4vw, 2rem);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, currentColor 9%, transparent), transparent 60%),
+    color-mix(in srgb, currentColor 4%, transparent);
+}
+/* A thin gilt rule inside the border, like a printed card. */
+.gx-std::before {
+  content: ''; position: absolute; inset: 7px; pointer-events: none;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 11px;
+}
+
+.gx-std__page { position: relative; width: clamp(128px, 26vw, 176px); perspective: 700px; }
+.gx-std__rings {
+  position: absolute; top: -9px; left: 0; right: 0; z-index: 2;
+  display: flex; justify-content: space-around; pointer-events: none;
+}
+.gx-std__rings i {
+  width: 10px; height: 20px; border-radius: 6px;
+  border: 2px solid color-mix(in srgb, currentColor 55%, transparent);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.gx-std__sheet {
+  display: grid; justify-items: center; text-align: center;
+  overflow: hidden; border-radius: 12px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  background: color-mix(in srgb, currentColor 3%, transparent);
+  box-shadow: 0 14px 30px -18px color-mix(in srgb, currentColor 70%, transparent),
+              0 2px 0 color-mix(in srgb, currentColor 10%, transparent);
+  transform-origin: 50% 0;
+  animation: gx-std-turn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.gx-std__month {
+  width: 100%; padding: 0.95em 0.4em 0.55em;
+  font-size: 0.64rem; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 600;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  border-bottom: 1px dashed color-mix(in srgb, currentColor 30%, transparent);
+}
+.gx-std__day {
+  font-size: clamp(3.2rem, 11vw, 4.6rem); line-height: 1; font-weight: 500;
+  margin: 0.14em 0 0.02em; font-variant-numeric: lining-nums;
+}
+.gx-std__weekday { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.8; }
+.gx-std__time {
+  margin: 0.55rem 0 0.8rem; padding: 0.25em 0.8em; border-radius: 999px;
+  font-size: 0.72rem; letter-spacing: 0.08em;
+  border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+}
+.gx-std__weekday:last-child { margin-bottom: 0.9rem; }
+@keyframes gx-std-turn {
+  from { opacity: 0; transform: rotateX(-70deg); }
+  to { opacity: 1; transform: none; }
+}
+
+.gx-std__body { min-width: 0; position: relative; }
+.gx-std__eyebrow { margin: 0; font-size: 0.66rem; letter-spacing: 0.24em; text-transform: uppercase; opacity: 0.75; }
+.gx-std__title { margin: 0.3rem 0 0; font-size: clamp(1.15rem, 3.6vw, 1.5rem); line-height: 1.25; font-weight: 500; }
+.gx-std .gx__text { margin-top: 0.3rem; }
+
+.gx-std__choose { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
+.tpl .gx-std__chip {
+  font: inherit; font-size: 0.74rem; letter-spacing: 0.04em; color: inherit; cursor: pointer;
+  padding: 0.45em 1em; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+  background: transparent;
+  transition: background 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+}
+.gx-std__chip:hover { border-color: color-mix(in srgb, currentColor 55%, transparent); }
+.gx-std__chip[aria-pressed='true'] {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  border-color: color-mix(in srgb, currentColor 60%, transparent);
+  font-weight: 600;
+}
+.gx-std__chip:active { transform: scale(0.96); }
+
+.gx-std__providers {
+  list-style: none; margin: 1rem 0 0; padding: 0;
+  display: grid; gap: 0.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* Five services in two columns: the last one takes the full row. */
+.gx-std__providers li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.gx-std__provider {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.62rem 0.8rem; border-radius: 12px; text-decoration: none; color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  background: color-mix(in srgb, currentColor 3%, transparent);
+  transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
+}
+.gx-std__provider:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  box-shadow: 0 10px 20px -14px color-mix(in srgb, currentColor 80%, transparent);
+}
+.gx-std__chip:focus-visible,
+.gx-std__provider:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.gx-std__mark {
+  flex: none; display: grid; place-items: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.gx-std__mark svg { width: 17px; height: 17px; }
+.gx-std__name { display: grid; font-size: 0.86rem; font-weight: 500; line-height: 1.2; }
+.gx-std__name small { font-size: 0.64rem; font-weight: 400; opacity: 0.65; letter-spacing: 0.02em; }
+
+/* Narrow cards: the page sits above the choices, centred. */
+@container (max-width: 480px) {
+  .gx-std { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .gx-std__choose { justify-content: center; }
+  .gx-std__providers { width: 100%; text-align: left; }
+}
+@supports not (container-type: inline-size) {
+  @media (max-width: 560px) {
+    .gx-std { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  }
+}
 
 /* ---------------- Wishes wall ----------------
    Blessings the couple has approved. Same currentColor approach as the
@@ -477,8 +612,10 @@
    keep its own content out from under it. */
 .tpl {
   padding-top: env(safe-area-inset-top);
-  overscroll-behavior-y: none;   /* no rubber-band showing the page behind */
 }
+/* No rubber-band showing the page behind. Set on the page itself: on the
+   invitation wrapper it stopped the mouse wheel from reaching the page at all. */
+html:has(.tpl) { overscroll-behavior-y: none; }
 .tpl main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 
 .tpl .chrome {

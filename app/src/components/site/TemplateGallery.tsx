@@ -118,6 +118,16 @@ function Mini({ t }: { t: TemplateDef }) {
         </div>
       );
 
+    case 'peacock': // Peacock Blue — a fanned tail behind script names
+      return (
+        <div className="mini mini--peacock" style={style}>
+          <span className="mini__tail" />
+          <span className="mini__eye" style={{ borderColor: accent }} />
+          <p className="mini__script mini__script--sm" style={{ color: accent }}>{a} &amp; {b}</p>
+          <p className="mini__eyebrow" style={{ color: accent }}>{stamp}</p>
+        </div>
+      );
+
     case 'lavender': // Shahi Lavender — palace doors, script names, a heart
       return (
         <div className="mini mini--lavender" style={style}>
