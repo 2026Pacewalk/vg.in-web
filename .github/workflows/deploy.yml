@@ -1,0 +1,151 @@
+# ============================================================================
+# VideoGiri — automatic deploy to videogiri.in
+#
+# Every push to main that touches the app is checked, built here on GitHub's
+# runner (the server is too short on memory to build safely), uploaded, and
+# swapped in by deploy/remote-deploy.sh, which health-checks the site and rolls
+# back on its own if the new version does not answer.
+#
+# One-time setup is in deploy/DEPLOY.md → "Automatic deploys".
+# ============================================================================
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'deploy/remote-deploy.sh'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+# Never run two deploys at once; a newer push waits for the one in flight.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # Off until the one-time setup is done: set the repository variable
+    # AUTO_DEPLOY to "on". Until then a push does not start a deploy at all.
+    # "Run workflow" by hand always works.
+    if: vars.AUTO_DEPLOY == 'on' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    defaults:
+      run:
+        working-directory: app
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck
+        run: npx tsc --noEmit -p .
+
+      - name: Pricing tests
+        run: node --experimental-strip-types --no-warnings scripts/test-plans.ts
+
+      # NEXT_PUBLIC_* values are compiled into the browser bundle, so they are
+      # needed here, at build time. They are public by design and are kept as
+      # repository variables, not secrets. They must match the server's
+      # .env.production. Server-only secrets stay on the server.
+      - name: Build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_LOCAL_DB: ${{ vars.NEXT_PUBLIC_LOCAL_DB }}
+        run: |
+          if [ -z "$NEXT_PUBLIC_SITE_URL" ]; then
+            echo "::error::Repository variable NEXT_PUBLIC_SITE_URL is not set (Settings → Secrets and variables → Actions → Variables)."
+            exit 1
+          fi
+          npm run build
+
+      - name: Package build
+        run: tar -czf "$RUNNER_TEMP/next-build.tgz" --exclude=./cache -C .next .
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$SSH_KEY" ] || [ -z "$KNOWN_HOSTS" ]; then
+            echo "::error::Secrets DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS must be set. See deploy/DEPLOY.md."
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Pinned host key — no StrictHostKeyChecking=no, so a spoofed server
+          # cannot receive the build.
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Upload and deploy
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        working-directory: .
+        run: |
+          SSH="ssh -i $HOME/.ssh/deploy_key -p ${PORT:-22} -o BatchMode=yes -o ConnectTimeout=20"
+          TARGET="$DEPLOY_USER@$HOST"
+          REMOTE_TGZ="/tmp/videogiri-next-${GITHUB_SHA}.tgz"
+          REMOTE_SH="/tmp/videogiri-deploy-${GITHUB_SHA}.sh"
+
+          scp -i "$HOME/.ssh/deploy_key" -P "${PORT:-22}" -o BatchMode=yes \
+            "$RUNNER_TEMP/next-build.tgz" "$TARGET:$REMOTE_TGZ"
+          scp -i "$HOME/.ssh/deploy_key" -P "${PORT:-22}" -o BatchMode=yes \
+            deploy/remote-deploy.sh "$TARGET:$REMOTE_SH"
+
+          $SSH "$TARGET" "bash '$REMOTE_SH' '$GITHUB_SHA' '$REMOTE_TGZ'; status=\$?; rm -f '$REMOTE_SH'; exit \$status"
+
+      # Optional: clears Cloudflare's cache so visitors get the new pages at
+      # once. Skipped quietly when the two secrets are not set.
+      - name: Purge Cloudflare cache
+        if: success()
+        env:
+          CF_ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        working-directory: .
+        run: |
+          if [ -z "$CF_ZONE" ] || [ -z "$CF_TOKEN" ]; then
+            echo "Cloudflare secrets not set — skipping cache purge."
+            exit 0
+          fi
+          curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE/purge_cache" \
+            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}' > /dev/null
+          echo "Cloudflare cache purged."
+
+      - name: Check the live site
+        if: success()
+        env:
+          SITE: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+        working-directory: .
+        run: |
+          for path in / /templates; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$SITE$path")
+            echo "$SITE$path -> $code"
+            [ "$code" = 200 ] || { echo "::warning::$SITE$path returned $code"; }
+          done
+
+      - name: Clean up key
+        if: always()
+        working-directory: .
+        run: rm -f ~/.ssh/deploy_key

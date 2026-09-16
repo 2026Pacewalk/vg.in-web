@@ -1,7 +1,7 @@
 # Deploying VideoGiri to videogiri.in
 
 > **This host is shared.** It already serves 27 sites and runs another node
-> app on port 3000, so VideoGiri uses **3007**. Free memory is around 1 GB with
+> app on port 3000, so VideoGiri uses **3011**. Free memory is around 1 GB with
 > swap already half used — do not run `npm run build` on the box while other
 > sites are taking traffic. Build elsewhere and copy `.next` across, or build
 > at a quiet hour after adding swap.
@@ -120,12 +120,88 @@ rather than to the local `public/uploads` folder.
 
 ## Redeploying
 
+### Automatic deploys (recommended)
+
+Once set up, every push to `main` that changes the app deploys itself:
+
+1. GitHub checks it (typecheck and pricing tests) and **builds it on GitHub's
+   machine** — never on this server, so the memory warning above no longer
+   applies to deploys.
+2. The build is copied to the server, `deploy/remote-deploy.sh` fast-forwards
+   the code, reinstalls packages only if they changed, swaps the build in and
+   reloads pm2.
+3. It checks `/` and `/templates` answer with 200. **If not, it rolls back to
+   the previous version by itself** and the run is marked failed.
+4. Optionally purges the Cloudflare cache.
+
+It never touches `app/.localdb`, `app/.env.production`, `app/public/uploads`
+or `app/public/audio/library`.
+
+Watch runs under the repository's **Actions** tab; **Run workflow** there
+redeploys on demand.
+
+#### One-time setup
+
+**a. A deploy key on the server.** On your own computer (not the server):
+
+```bash
+ssh-keygen -t ed25519 -f videogiri_deploy -C "github-actions-deploy" -N ""
+```
+
+Add the contents of `videogiri_deploy.pub` as one line to
+`~/.ssh/authorized_keys` of the user that runs pm2 on the server. That user
+must own `/var/www/videogiri`.
+
+**b. The server's host key**, so GitHub cannot be tricked into uploading to
+the wrong machine:
+
+```bash
+ssh-keyscan -p 22587 163.227.92.219
+```
+
+Check the fingerprint matches what your host shows, then keep the output.
+
+**c. GitHub → repository → Settings → Secrets and variables → Actions.**
+
+Secrets:
+
+| Name | Value |
+|---|---|
+| `DEPLOY_SSH_KEY` | the whole private key file `videogiri_deploy` |
+| `DEPLOY_KNOWN_HOSTS` | the `ssh-keyscan` output from step b |
+| `DEPLOY_HOST` | server IP or hostname |
+| `DEPLOY_PORT` | SSH port (e.g. `22587`) |
+| `DEPLOY_USER` | the user from step a |
+| `CLOUDFLARE_ZONE_ID` | optional — for cache purge |
+| `CLOUDFLARE_API_TOKEN` | optional — token with *Zone → Cache Purge* only |
+
+Variables (public values, copied exactly from the server's `.env.production`,
+because they are built into the pages):
+
+| Name | Value |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | `https://videogiri.in` |
+| `NEXT_PUBLIC_SUPABASE_URL` | same as the server, or leave unset |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same as the server, or leave unset |
+| `NEXT_PUBLIC_LOCAL_DB` | same as the server, or leave unset |
+| `AUTO_DEPLOY` | `on` — set this **last**; it switches automatic deploys on |
+
+Delete the local `videogiri_deploy` files once the secret is saved. Never paste
+any of these values into a chat.
+
+**d. First run.** Actions → Deploy → Run workflow. The server checkout must be
+clean (`git status` shows no edited tracked files) or the script refuses, so
+nothing on the server is silently overwritten.
+
+### By hand (fallback)
+
 ```bash
 cd /var/www/videogiri && git pull
 cd app && npm ci && npm run build && pm2 reload videogiri
 ```
 
-`pm2 reload` swaps the process without dropping in-flight requests.
+`pm2 reload` swaps the process without dropping in-flight requests. Build at a
+quiet hour — see the memory warning at the top.
 
 ---
 
